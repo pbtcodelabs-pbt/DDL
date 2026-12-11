@@ -357,6 +357,136 @@
     #printArea .p-foot .row{display:flex;justify-content:space-between;padding:3px 0;}
     #printArea .p-foot .row.total{border-top:1.5px dashed #000;margin-top:6px;padding-top:8px;font-weight:bold;font-size:16px;}
   }
+
+  /* ===== DDL#025: ہلکا صاف ڈیزائن + فوری اندراج + ریکارڈ ===== */
+  :root{--bg:#EDF4FA;--bg-soft:#E3EEF7;--panel:#FFFFFF;--panel-2:#F3F8FC;--green:#1E9E63;--green-dark:#168A53;--red:#D94848;--ink:#12324F;--muted:#5F7C97;--line:#D3E2EF;}
+  .card{box-shadow:0 2px 8px rgba(30,80,120,.10);}
+  .val-total{color:#2E7FA8;}
+  .month-nav button{color:#2E7FA8;box-shadow:none;}
+  .day-cell{background:#EEF4F9;border:1px solid var(--line);box-shadow:none;color:var(--ink);}
+  .day-cell:active{box-shadow:none;background:#DCE9F4;}
+  .day-cell.has-entry{background:#DDF3E8;border-color:#A9DEC3;color:#17794C;}
+  .day-cell.note-only{background:#FFF3D6;border-color:#E9D49A;color:#8A6D1A;}
+  .opening-row b{color:#B7791F;}
+  .btn-print{box-shadow:none;}
+  .btn-whatsapp{color:#fff;}
+  .person-card{box-shadow:0 2px 8px rgba(30,80,120,.10);}
+  .add-person-btn{color:#2E7FA8;border-color:#9DBFD9;}
+  .overlay{background:rgba(10,30,50,.5);}
+  .modal-head h2{color:#1B5C7E;}
+  .chip.other{color:#B7791F;border-color:#E5C98A;}
+  .summary-box b{color:#1B5C7E;}
+  .btn-danger{border-color:#F0BDBD;background:#fff;}
+  .btn-danger-full{background:#FDEBEB;border-color:#F0BDBD;}
+  .view-summary .big{color:#17794C;}
+  .view-summary .note-txt{color:#8A6D1A;}
+  .backup-lastline{color:#17794C;}
+  .sec-title{color:#B7791F;}
+  .dstatus.ok{color:#17794C;} .dstatus.warn{color:#B33A3A;} .dstatus.busy{color:#8A6D1A;}
+  .dfile .dn{color:#17794C;}
+  .confirm-box .calc-line .num{color:#B7791F;}
+  .confirm-box .amt-big{color:#17794C;}
+  .next-show{color:#8A6D1A;border-color:#E5C98A;}
+  .day-item .di-txt .n{color:var(--muted);}
+  .day-item .di-amt{color:#17794C;}
+  .add-more-btn,.shot-pick{color:#2E7FA8;border-color:#2E7FA8;}
+  .pay-due{background:#FDEBEB;border-color:#F0BDBD;}
+  .pay-due b{color:#D94848;}
+  .prev-wrap,.send-bar{box-shadow:none;}
+  /* مختصر: ادائیگی کا بٹن */
+  .pay-btn{margin-top:8px;padding:7px;font-size:13px;border-radius:8px;}
+  .balance-card{padding:10px;}
+  header{padding:12px 14px 30px;}
+  header h1{font-size:24px;line-height:1.5;}
+  .icon-btn{width:34px;height:34px;font-size:16px;}
+  .balance-card{margin:-22px 10px 8px;}
+  /* فوری اندراج */
+  .qe{margin:8px 10px;padding:10px;}
+  .qe .row{display:flex;gap:6px;margin-bottom:6px;}
+  .qe .row>div{flex:1;min-width:0;}
+  .qe label{display:block;font-size:11px;color:var(--muted);text-align:center;}
+  .qe input{width:100%;margin-top:2px;padding:6px 8px;font-size:14px;text-align:center;border-radius:8px;border:1px solid #C7D6E8;background:#F6FAFD;color:#12324F;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+  .qe .sum{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;color:var(--muted);}
+  .qe .sum b{color:var(--ink);font-size:16px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+  .qe .sum .tg{background:var(--bg-soft);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:2px 8px;font-size:12px;cursor:pointer;}
+  .qe .go{width:100%;background:var(--green);color:#fff;border:0;border-radius:8px;padding:8px;font-size:15px;font-weight:700;cursor:pointer;}
+  .qe .go:active{transform:scale(.98);}
+  /* ریکارڈ */
+  .rec{margin:8px 10px;padding:8px 10px;}
+  .rec h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center;}
+  .rec table{width:100%;border-collapse:collapse;font-size:13px;}
+  .rec th{font-size:11px;color:var(--muted);font-weight:400;padding:3px 3px;border-bottom:1px solid var(--line);text-align:center;}
+  .rec th:first-child,.rec td:first-child{text-align:right;}
+  .rec td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:center;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+  .rec td.dt{font-weight:700;font-family:inherit;}
+  .rec tr.ent{cursor:pointer;}
+  .rec tr.today td{background:#FFF6E0;}
+  .rec tr.pay td{background:#FFF1DC;}
+  .rec td .sub{display:block;font-size:10px;color:var(--muted);font-weight:400;}
+  .rec td.amt{color:#1E9E63;font-weight:700;}
+  .rec tr.pay td.amt{color:#C77A0A;}
+  .rec td.run{color:#1B5C7E;font-weight:700;}
+  .rec td.run.z{color:#1E9E63;}
+  .rec tfoot td{font-weight:700;border-bottom:0;background:#EAF4EE;}
+  .rec .none{text-align:center;color:var(--muted);padding:14px 0;font-size:13px;}
+  .cal-card{padding:10px;margin:8px 10px;}
+  .cal-grid{gap:4px;grid-template-columns:repeat(7,minmax(0,1fr));}
+  .dow-row{grid-template-columns:repeat(7,minmax(0,1fr));}
+  .qe .row>div{overflow:hidden;}
+  html,body{overflow-x:hidden;}
+  .cal-card .day-cell{aspect-ratio:1.25;border-radius:8px;font-size:13px;}
+  .cal-card .day-cell .sub{font-size:8.5px;}
+  .month-nav{padding:6px 14px 0;}
+  .month-nav button{width:30px;height:30px;font-size:14px;}
+  .month-nav .label{font-size:16px;}
+  .opening-row{margin-top:8px;padding-top:6px;}
+
+  /* ===== DDL#026: پورا کھاتہ ایک ہی صفحے میں — باہر کچھ نہیں جاتا؛ صرف ریکارڈ کی فہرست اپنے اندر چلتی ہے ===== */
+  html,body{overflow-x:hidden;}
+  body.onperson{height:100vh;height:100dvh;overflow:hidden;padding-bottom:0;}
+  body.onperson .version-banner{padding:3px 8px;font-size:11px;line-height:1.3;}
+  #personScreen{height:calc(100vh - 22px);height:calc(100dvh - 22px);overflow:hidden;}
+  .pfit{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;}
+  .pfit>*{flex:none;}
+  .pfit header{padding:6px 12px 24px;border-radius:0 0 16px 16px;}
+  .pfit header h1{font-size:22px;line-height:1.4;margin:0;}
+  .pfit header .eyebrow{font-size:11px;}
+  .pfit .back-btn{width:32px;height:32px;font-size:16px;}
+  .pfit .icon-btn{width:32px;height:32px;font-size:15px;}
+  .pfit .balance-card{margin:-20px 10px 6px;padding:6px 10px 8px;}
+  .pfit .balance-grid .value{font-size:17px;margin-top:0;line-height:1.4;}
+  .pfit .balance-grid .label{font-size:11px;line-height:1.4;}
+  .pfit .pay-btn{margin-top:5px;padding:5px;font-size:12.5px;}
+  .pfit .opening-row{margin-top:5px;padding-top:3px;font-size:12px;line-height:1.4;}
+  .pfit .qe{margin:0 10px 4px;padding:6px 8px;}
+  .pfit .qe label{font-size:10.5px;line-height:1.3;}
+  .pfit .qe input{padding:4px 6px;font-size:14px;margin-top:0;}
+  .pfit .qe .row{margin-bottom:5px;}
+  .qe .row2{display:flex;gap:8px;align-items:center;}
+  .qe .row2 .sum{display:flex;align-items:center;gap:6px;margin:0;flex:none;font-size:12.5px;}
+  .qe .row2 .sum b{font-size:17px;min-width:44px;}
+  .qe .row2 .go{flex:1;padding:6px;font-size:14px;}
+  .pfit .month-nav{padding:2px 12px;gap:6px;}
+  .pfit .month-nav button{width:28px;height:28px;font-size:13px;flex:none;}
+  .pfit .month-nav .label{flex:1;text-align:center;font-size:15px;line-height:1.4;}
+  .pfit .rec,.pfit .cal-card{flex:1 1 0;min-height:0;margin:4px 10px;display:flex;flex-direction:column;overflow:hidden;}
+  .pfit .rec h3{display:none;}
+  .pfit #recBody{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .pfit .recscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .pfit .recscroll th{position:sticky;top:0;background:#fff;z-index:1;}
+  .pfit .recfoot{flex:none;display:flex;justify-content:space-between;gap:6px;padding:5px 6px;background:#EAF4EE;border-radius:8px;margin-top:4px;font-size:12.5px;font-weight:700;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+  .pfit .rec td{padding:5px 3px;}
+  .pfit .cal-card{overflow-y:auto;padding:8px;display:none;}
+  .pfit .cal-card .dow-row{margin-bottom:3px;}
+  .pfit .cal-card .day-cell{aspect-ratio:auto;height:38px;font-size:12.5px;}
+  .pfit .cal-card .day-cell .sub{font-size:8px;line-height:1.1;}
+  .pfit .msg-btns{flex-direction:row;gap:6px;margin:4px 10px 0;}
+  .pfit .msg-btns button{flex:1;font-size:14px;line-height:1.5;padding:5px 6px;border-radius:10px;box-shadow:none;}
+  .pfit .export-row{gap:6px;margin:5px 10px 6px;}
+  .pfit .export-row button{padding:7px 6px;font-size:12.5px;border-radius:9px;}
+  body.calview .pfit .rec{display:none;}
+  body.calview .pfit .cal-card{display:block;}
+  #calToggle{background:var(--panel);border:1px solid var(--line);border-radius:50%;cursor:pointer;}
 </style>
 <script>window.APP_UPD_LANG='ur';</script>
 <script>
@@ -543,6 +673,7 @@
 
 <!-- ============ PERSON LEDGER SCREEN ============ -->
 <div id="personScreen" style="display:none;">
+ <div class="pfit">
   <header>
     <div class="top">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -560,19 +691,38 @@
     <div class="balance-grid">
       <div><div class="label">اس ماہ کل</div><div class="value val-total" id="monthTotal">0</div></div>
       <div><div class="label">وصول شدہ</div><div class="value val-paid" id="monthPaid">0</div></div>
-      <div><div class="label">کل بقایہ</div><div class="value val-due" id="grandDue">0</div></div>
+      <div><div class="label">اس ماہ باقی</div><div class="value val-due" id="grandDue">0</div></div>
     </div>
     <button class="pay-btn" onclick="openPayment()">💰 ادائیگی درج کریں</button>
-    <div class="opening-row" onclick="openOpening()">
-      <span>سابقہ بقایہ (پرانا حساب)</span>
-      <span><b id="openingLabel">0</b> ✏️</span>
+    <div class="opening-row" id="prevRow" style="display:none;">
+      <span id="prevLbl">پچھلا بقایہ</span>
+      <span><b id="openingLabel">0</b></span>
+    </div>
+  </div>
+
+  <div class="card qe" id="quickEntry">
+    <div class="row">
+      <div style="flex:1.4"><label>تاریخ</label><input type="date" id="qeDate"></div>
+      <div id="qeQtyBox"><label id="qeQtyLbl">مقدار</label><input type="number" step="0.25" inputmode="decimal" id="qeQty" placeholder="0"></div>
+      <div id="qeRateBox"><label>ریٹ</label><input type="number" inputmode="decimal" id="qeRate" placeholder="0"></div>
+      <div id="qeAmtBox" style="display:none"><label>رقم</label><input type="number" inputmode="decimal" id="qeAmt" placeholder="0"></div>
+    </div>
+    <div class="row2">
+      <div class="sum"><span>رقم</span><b id="qeTotal">0</b><button type="button" class="tg" id="qeToggle" onclick="qeToggleMode()">صرف رقم</button></div>
+      <button type="button" class="go" onclick="quickAdd()">➕ جمع کریں</button>
     </div>
   </div>
 
   <div class="month-nav">
     <button onclick="changeMonth(-1)">›</button>
     <div class="label" id="monthLabel"></div>
+    <button type="button" id="calToggle" onclick="toggleCal()" title="کیلنڈر">📅</button>
     <button onclick="changeMonth(1)">‹</button>
+  </div>
+
+  <div class="card rec" id="recCard">
+    <h3><span>📋 ریکارڈ</span></h3>
+    <div id="recBody"></div>
   </div>
 
   <div class="card cal-card">
@@ -588,6 +738,7 @@
     <button class="btn-print" onclick="doPrint()">🖨️ پرنٹ / پی ڈی ایف</button>
     <button class="btn-whatsapp" onclick="shareWhatsApp()">📤 واٹس ایپ پوسٹر</button>
   </div>
+ </div>
 </div>
 
 <!-- Day Modal -->
@@ -682,6 +833,7 @@
     <input type="tel" id="perPhone" placeholder="مثلاً: 03001234567" inputmode="tel" style="direction:ltr;text-align:right">
 
 
+    <button type="button" class="btn-secondary" id="openingBtn" style="width:100%;margin-top:12px;display:none;" onclick="closePersonModal();openOpening()">سابقہ بقایہ (پرانا حساب) ✏️</button>
     <div class="modal-actions">
       <button class="btn-primary" onclick="savePerson()">محفوظ کریں</button>
     </div>
@@ -829,8 +981,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#024";
-const UPDATE_NOTE='🔢 ورژن کا نیا انداز: DDL#024 (تاریخ / دن والا پرانا انداز ختم)'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#026";
+const UPDATE_NOTE='🆕 DDL#026: پورا کھاتہ ایک ہی صفحے میں، فوری اندراج، تاریخ وار ریکارڈ، اور ہر مہینے کا حساب صفر سے'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 document.getElementById('versionTag').textContent=APP_VERSION;
@@ -1055,6 +1207,7 @@ function migrateOldDairyIfNeeded(){
 function goHome(){
   document.getElementById('personScreen').style.display='none';
   document.getElementById('homeScreen').style.display='block';
+  document.body.classList.remove('onperson','calview');
   currentPersonId=null;
   renderHome();
 }
@@ -1098,6 +1251,7 @@ function openPersonModal(id){
   document.getElementById('perPhone').value = p ? (p.phone||'') : '';
   selectedEmoji = p ? (p.emoji||EMOJIS[0]) : EMOJIS[0];
   document.getElementById('deletePersonBtn').style.display = p ? 'block':'none';
+  document.getElementById('openingBtn').style.display = (p && currentPersonId) ? 'block':'none';
 
   const row=document.getElementById('emojiRow');
   row.innerHTML = EMOJIS.map(e=>`<button type="button" class="${e===selectedEmoji?'active':''}" onclick="pickEmoji('${e}')">${e}</button>`).join('');
@@ -1152,6 +1306,7 @@ function openPerson(id){
   viewMonth=today.getMonth();
   document.getElementById('homeScreen').style.display='none';
   document.getElementById('personScreen').style.display='block';
+  document.body.classList.add('onperson'); document.body.classList.remove('calview');
   renderPersonHeader();
   render();
 }
@@ -1161,6 +1316,7 @@ function renderPersonHeader(){
   document.getElementById('pScreenEmoji').textContent=p.emoji||'👤';
   document.getElementById('pScreenNameTxt').textContent=p.name;
   document.getElementById('pScreenUnit').textContent='یونٹ: '+p.unit;
+  initQuickEntry();
 }
 
 /* ================= OPENING BALANCE ================= */
@@ -1187,9 +1343,17 @@ function render(){
   const monthPaid=(current.payments||[]).reduce((s,p)=>s+(p.amount||0),0);
   document.getElementById('monthTotal').textContent=fmt(monthTotal);
   document.getElementById('monthPaid').textContent=fmt(monthPaid);
-  const g=personGrandTotals(currentPersonId);
-  document.getElementById('grandDue').textContent=fmt(g.due);
-  document.getElementById('openingLabel').textContent=fmt(g.opening);
+  // DDL#025: ہر مہینے کا حساب اپنا — صفر سے شروع؛ پچھلا بقایہ تبھی دکھے جب واقعی کچھ باقی ہو
+  document.getElementById('grandDue').textContent=fmt(monthTotal-monthPaid);
+  document.getElementById('grandDue').style.color=(monthTotal-monthPaid)<=0.004?'var(--green)':'';
+  const prev=prevBalance(currentPersonId,viewYear,viewMonth);
+  const prevRow=document.getElementById('prevRow');
+  if(Math.abs(prev)>0.004){
+    prevRow.style.display='flex';
+    document.getElementById('prevLbl').textContent = prev>0 ? 'پچھلے مہینوں کا بقایہ' : 'پچھلی پیشگی';
+    document.getElementById('openingLabel').textContent=fmt(Math.abs(prev));
+  } else prevRow.style.display='none';
+  renderRecords(current);
 
   const dowRow=document.getElementById('dowRow');
   dowRow.innerHTML=URDU_DAYS.map(d=>`<div>${d.slice(0,3)}</div>`).join('');
@@ -1220,6 +1384,120 @@ function render(){
   grid.innerHTML=html;
 }
 
+/* ================= DDL#025: پچھلا بقایہ / ریکارڈ / فوری اندراج ================= */
+function monthKeyYM(k){ return k.slice(-7); }   // 'YYYY-MM'
+function prevBalance(personId,y,m){
+  const cur=y+'-'+pad(m+1);
+  let bal=getPOpening(personId);
+  personAllMonthKeys(personId).forEach(k=>{
+    if(monthKeyYM(k)>=cur) return;
+    try{
+      const d=JSON.parse(localStorage.getItem(k));
+      bal+=Object.values(d.entries||{}).reduce((s,e)=>s+(e.total||0),0);
+      bal-=(d.payments||[]).reduce((s,x)=>s+(x.amount||0),0);
+    }catch(e){}
+  });
+  return bal;
+}
+function shortItem(it){
+  if(it.mode==='qty') return fmt(it.qty)+' × '+fmt(it.price);
+  if(it.mode==='amount') return 'رقم';
+  return it.note||'نوٹ';
+}
+function renderRecords(current){
+  const box=document.getElementById('recBody'); if(!box) return;
+  const rows=[];
+  Object.keys(current.entries||{}).forEach(k=>{
+    const e=current.entries[k]; const d=parseInt(k.slice(8,10),10)||1;
+    rows.push({day:d,ord:0,type:'e',entry:e});
+  });
+  (current.payments||[]).forEach(x=>{
+    const d=parseInt(String(x.date||'').slice(8,10),10)||1;
+    rows.push({day:d,ord:1,type:'p',pay:x});
+  });
+  if(!rows.length){ box.innerHTML='<div class="none">اس مہینے ابھی کوئی اندراج نہیں</div>'; return; }
+  rows.sort((a,b)=>a.day-b.day||a.ord-b.ord);
+  let run=0,totE=0,totP=0;
+  rows.forEach(r=>{
+    if(r.type==='e'){ r.amt=r.entry.total||0; run+=r.amt; totE+=r.amt; }
+    else { r.amt=r.pay.amount||0; run-=r.amt; totP+=r.amt; }
+    r.run=run;
+  });
+  const isThisMonth=(viewYear===today.getFullYear()&&viewMonth===today.getMonth());
+  const html=rows.slice().reverse().map(r=>{
+    const dow=URDU_DAYS[new Date(viewYear,viewMonth,r.day).getDay()];
+    const tcls=(isThisMonth&&r.day===today.getDate())?' today':'';
+    const runCls='run'+(Math.abs(r.run)<0.005?' z':'');
+    if(r.type==='e'){
+      const items=dayItems(r.entry);
+      const txt=items.map(shortItem).join(' + ');
+      const note=items.filter(i=>i.note&&i.mode!=='note').map(i=>escapeHtml(i.note)).join('، ');
+      return `<tr class="ent${tcls}" onclick="openDay(${r.day})"><td class="dt">${r.day} ${dow}</td><td>${escapeHtml(txt)}</td><td class="amt">${fmt(r.amt)}</td><td class="${runCls}">${fmt(r.run)}</td></tr>`;
+    }
+    return `<tr class="pay${tcls}"><td class="dt">${r.day} ${dow}</td><td>💰 وصولی${r.pay.method?'<span class="sub">'+escapeHtml(r.pay.method)+'</span>':''}</td><td class="amt">− ${fmt(r.amt)}</td><td class="${runCls}">${fmt(r.run)}</td></tr>`;
+  }).join('');
+  box.innerHTML=`<div class="recscroll"><table><thead><tr><th>تاریخ</th><th>اندراج</th><th>رقم</th><th>باقی</th></tr></thead><tbody>${html}</tbody></table></div>`
+    +`<div class="recfoot"><span>ٹوٹل ${fmt(totE)}</span><span>وصول ${fmt(totP)}</span><span>باقی ${fmt(totE-totP)}</span></div>`;
+}
+
+let qeMode='qty';
+function qeDateStr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function initQuickEntry(){
+  const p=getPerson(currentPersonId); if(!p) return;
+  qeMode=(p.unit==='رقم')?'amount':'qty';
+  document.getElementById('qeDate').value=qeDateStr(new Date());
+  document.getElementById('qeQty').value='';
+  document.getElementById('qeAmt').value='';
+  document.getElementById('qeRate').value=p.rate||'';
+  document.getElementById('qeQtyLbl').textContent=p.unit==='رقم'?'مقدار':p.unit;
+  document.getElementById('qeToggle').style.display=(p.unit==='رقم')?'none':'inline-block';
+  qeApplyMode();
+}
+function qeApplyMode(){
+  const a=(qeMode==='amount');
+  document.getElementById('qeQtyBox').style.display=a?'none':'block';
+  document.getElementById('qeRateBox').style.display=a?'none':'block';
+  document.getElementById('qeAmtBox').style.display=a?'block':'none';
+  document.getElementById('qeToggle').textContent=a?'مقدار × ریٹ':'صرف رقم';
+  qeUpdate();
+}
+function qeToggleMode(){ qeMode=(qeMode==='qty')?'amount':'qty'; qeApplyMode(); }
+function qeCalc(){
+  if(qeMode==='amount') return parseFloat(document.getElementById('qeAmt').value)||0;
+  return (parseFloat(document.getElementById('qeQty').value)||0)*(parseFloat(document.getElementById('qeRate').value)||0);
+}
+function qeUpdate(){ document.getElementById('qeTotal').textContent=fmt(qeCalc()); }
+document.addEventListener('input',function(e){ if(e.target.id==='qeQty'||e.target.id==='qeRate'||e.target.id==='qeAmt') qeUpdate(); });
+function quickAdd(){
+  const p=getPerson(currentPersonId); if(!p) return;
+  const ds=document.getElementById('qeDate').value;
+  const mt=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ds||'');
+  if(!mt){ toast('تاریخ چنیں'); return; }
+  const y=+mt[1], m=+mt[2]-1, d=+mt[3];
+  let entry;
+  if(qeMode==='amount'){
+    const amount=parseFloat(document.getElementById('qeAmt').value)||0;
+    if(amount<=0){ toast('رقم درج کریں'); return; }
+    entry={mode:'amount',amount,total:amount};
+  } else {
+    const qty=parseFloat(document.getElementById('qeQty').value)||0;
+    const price=parseFloat(document.getElementById('qeRate').value)||0;
+    if(qty<=0){ toast('مقدار درج کریں'); return; }
+    if(price<=0){ toast('ریٹ درج کریں'); return; }
+    entry={mode:'qty',qty,price,total:qty*price,unitAbbrev:(p.unit[0]||'')};
+  }
+  const current=loadPMonth(currentPersonId,y,m);
+  const k=dk(y,m,d);
+  const items=dayItems(current.entries[k]).slice(); items.push(entry);
+  current.entries[k]=buildDay(items);
+  savePMonth(currentPersonId,y,m,current);
+  viewYear=y; viewMonth=m;
+  document.getElementById('qeQty').value=''; document.getElementById('qeAmt').value=''; qeUpdate();
+  render();
+  toast('✅ '+fmt(entry.total)+' روپے جمع ہو گئے');
+}
+
+function toggleCal(){ document.body.classList.toggle('calview'); document.getElementById('calToggle').textContent=document.body.classList.contains('calview')?'📋':'📅'; }
 function changeMonth(delta){
   viewMonth+=delta;
   if(viewMonth<0){viewMonth=11;viewYear--;}
@@ -2301,6 +2579,6 @@ setInterval(checkAutoBackups, 60000);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#024" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#026" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
