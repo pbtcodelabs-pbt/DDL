@@ -2,7 +2,7 @@
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>کھاتہ بک | حساب کتاب</title>
 <meta name="theme-color" content="#0F2A45">
 <link rel="manifest" href="manifest.json">
@@ -491,6 +491,15 @@
   /* DDL#027: فوری اندراج کے ڈراپ ڈاؤن */
   .qe select{width:100%;margin-top:0;padding:4px 6px 4px 20px;font-size:14px;text-align:center;text-align-last:center;border-radius:8px;border:1px solid #C7D6E8;background-color:#F6FAFD;color:#12324F;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background-position:left 6px center;}
   .qe #qeQtyOther,.qe #qeRateOther{display:none;}
+
+  /* ===== DDL#029: فون کے اوپر/نیچے کی پٹیوں (اسٹیٹس بار / نیویگیشن بار) کے نیچے کچھ نہ چھپے ===== */
+  body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));}
+  body.onperson{padding-bottom:0;}
+  #personScreen{height:calc(100vh - 22px - env(safe-area-inset-top,0px));height:calc(100dvh - 22px - env(safe-area-inset-top,0px));}
+  .pfit{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));}
+  .modal{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
+  .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px));}
+  .drive-warn{margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.45);color:#FFB3B3;font-size:13.5px;line-height:1.8;text-align:center;cursor:pointer;}
 </style>
 <script>window.APP_UPD_LANG='ur';</script>
 <script>
@@ -666,6 +675,7 @@
   </header>
 
   <div id="peopleListWrap">
+    <div class="drive-warn" id="driveWarn" style="display:none;" onclick="openSettings()">⚠️ گوگل ڈرائیو بیک اپ شروع نہیں ہے — اپڈیٹ یا ایپ دوبارہ انسٹال پر ریکارڈ جا سکتا ہے۔ یہاں دبا کر ابھی شروع کریں۔</div>
     <div class="people-list" id="peopleList"></div>
     <div id="emptyState" class="empty-state" style="display:none;">
       <button class="restore-big" onclick="openRestoreChoices()">⬇️ پرانا ریکارڈ واپس لائیں (ڈرائیو / فون کی کاپی)</button>
@@ -985,8 +995,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#028";
-const UPDATE_NOTE='🆕 DDL#028: فوری اندراج میں مقدار (1 سے 5) اور ریٹ (170 / 180 / 190) کے ڈراپ ڈاؤن، اور دونوں میں «دیگر» سے اپنی مرضی کی مقدار / ریٹ لکھنا؛ پورا کھاتہ ایک صفحے میں؛ ہر مہینے کا حساب صفر سے'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#029";
+const UPDATE_NOTE='🆕 DDL#029: نیچے کے بٹن فون کے نیویگیشن بار سے اوپر، پورا صفحہ سکرین کے اندر؛ گوگل ڈرائیو بیک اپ بند ہو تو ہوم پر یاد دہانی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 document.getElementById('versionTag').textContent=APP_VERSION;
@@ -2608,9 +2618,20 @@ posterFontsReady();
 MILK_IMG.src='images/milkman.webp';
 checkAutoBackups();
 setInterval(checkAutoBackups, 60000);
+/* DDL#029: ریکارڈ ہو مگر ڈرائیو بیک اپ نہ جڑا ہو تو ہوم پر یاد دہانی */
+function updateDriveWarn(){
+  try{
+    const el=document.getElementById('driveWarn'); if(!el) return;
+    const linked=!!localStorage.getItem('ddl.drive');
+    el.style.display=(!linked && peopleCount()>0)?'block':'none';
+  }catch(e){}
+}
+updateDriveWarn();
+setInterval(updateDriveWarn,3000);
+window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#028" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#029" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>

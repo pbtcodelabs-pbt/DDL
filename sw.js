@@ -1,4 +1,4 @@
-const CACHE_NAME = "khata-book-cache-DDL#028";
+const CACHE_NAME = "khata-book-cache-DDL#029";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
