@@ -487,6 +487,10 @@
   body.calview .pfit .rec{display:none;}
   body.calview .pfit .cal-card{display:block;}
   #calToggle{background:var(--panel);border:1px solid var(--line);border-radius:50%;cursor:pointer;}
+
+  /* DDL#027: فوری اندراج کے ڈراپ ڈاؤن */
+  .qe select{width:100%;margin-top:0;padding:4px 6px 4px 20px;font-size:14px;text-align:center;text-align-last:center;border-radius:8px;border:1px solid #C7D6E8;background-color:#F6FAFD;color:#12324F;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background-position:left 6px center;}
+  .qe #qeQtyOther,.qe #qeRateOther{display:none;}
 </style>
 <script>window.APP_UPD_LANG='ur';</script>
 <script>
@@ -703,8 +707,8 @@
   <div class="card qe" id="quickEntry">
     <div class="row">
       <div style="flex:1.4"><label>تاریخ</label><input type="date" id="qeDate"></div>
-      <div id="qeQtyBox"><label id="qeQtyLbl">مقدار</label><input type="number" step="0.25" inputmode="decimal" id="qeQty" placeholder="0"></div>
-      <div id="qeRateBox"><label>ریٹ</label><input type="number" inputmode="decimal" id="qeRate" placeholder="0"></div>
+      <div id="qeQtyBox"><label id="qeQtyLbl">مقدار</label><select id="qeQty"></select><input type="number" step="any" inputmode="decimal" id="qeQtyOther" placeholder="مثلاً 0.5 یا 2.5" style="display:none;margin-top:3px"></div>
+      <div id="qeRateBox"><label>ریٹ</label><select id="qeRate"></select><input type="number" step="any" inputmode="decimal" id="qeRateOther" placeholder="ریٹ لکھیں" style="display:none;margin-top:3px"></div>
       <div id="qeAmtBox" style="display:none"><label>رقم</label><input type="number" inputmode="decimal" id="qeAmt" placeholder="0"></div>
     </div>
     <div class="row2">
@@ -981,8 +985,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#026";
-const UPDATE_NOTE='🆕 DDL#026: پورا کھاتہ ایک ہی صفحے میں، فوری اندراج، تاریخ وار ریکارڈ، اور ہر مہینے کا حساب صفر سے'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#028";
+const UPDATE_NOTE='🆕 DDL#028: فوری اندراج میں مقدار (1 سے 5) اور ریٹ (170 / 180 / 190) کے ڈراپ ڈاؤن، اور دونوں میں «دیگر» سے اپنی مرضی کی مقدار / ریٹ لکھنا؛ پورا کھاتہ ایک صفحے میں؛ ہر مہینے کا حساب صفر سے'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 document.getElementById('versionTag').textContent=APP_VERSION;
@@ -1446,12 +1450,33 @@ function initQuickEntry(){
   const p=getPerson(currentPersonId); if(!p) return;
   qeMode=(p.unit==='رقم')?'amount':'qty';
   document.getElementById('qeDate').value=qeDateStr(new Date());
-  document.getElementById('qeQty').value='';
+  qeBuildSelects(p);
   document.getElementById('qeAmt').value='';
-  document.getElementById('qeRate').value=p.rate||'';
   document.getElementById('qeQtyLbl').textContent=p.unit==='رقم'?'مقدار':p.unit;
   document.getElementById('qeToggle').style.display=(p.unit==='رقم')?'none':'inline-block';
   qeApplyMode();
+}
+const QE_QTY_LIST=[1,2,3,4,5];
+const QE_RATE_LIST=[170,180,190];
+function qeBuildSelects(p){
+  const unit=(p&&p.unit&&p.unit!=='رقم')?p.unit:'';
+  document.getElementById('qeQty').innerHTML='<option value="">—</option>'
+    +QE_QTY_LIST.map(n=>`<option value="${n}">${n} ${unit}</option>`).join('')
+    +'<option value="other">دیگر ✎</option>';
+  document.getElementById('qeQtyOther').value=''; document.getElementById('qeQtyOther').style.display='none';
+  document.getElementById('qeRateOther').value=''; document.getElementById('qeRateOther').style.display='none';
+  let rates=QE_RATE_LIST.slice();
+  const pr=parseFloat(p&&p.rate)||0;
+  if(pr>0 && !rates.includes(pr)) rates.push(pr);
+  rates.sort((a,b)=>a-b);
+  const sel=document.getElementById('qeRate');
+  sel.innerHTML=rates.map(r=>`<option value="${r}">${r}</option>`).join('')+'<option value="other">دیگر ✎</option>';
+  sel.value=String(pr>0?pr:180);
+}
+function qeVal(id){
+  const v=document.getElementById(id).value;
+  if(v==='other') return parseFloat(document.getElementById(id+'Other').value)||0;
+  return parseFloat(v)||0;
 }
 function qeApplyMode(){
   const a=(qeMode==='amount');
@@ -1464,10 +1489,17 @@ function qeApplyMode(){
 function qeToggleMode(){ qeMode=(qeMode==='qty')?'amount':'qty'; qeApplyMode(); }
 function qeCalc(){
   if(qeMode==='amount') return parseFloat(document.getElementById('qeAmt').value)||0;
-  return (parseFloat(document.getElementById('qeQty').value)||0)*(parseFloat(document.getElementById('qeRate').value)||0);
+  return qeVal('qeQty')*qeVal('qeRate');
 }
 function qeUpdate(){ document.getElementById('qeTotal').textContent=fmt(qeCalc()); }
-document.addEventListener('input',function(e){ if(e.target.id==='qeQty'||e.target.id==='qeRate'||e.target.id==='qeAmt') qeUpdate(); });
+document.addEventListener('input',function(e){ if(e.target.id==='qeQtyOther'||e.target.id==='qeRateOther'||e.target.id==='qeAmt') qeUpdate(); });
+document.addEventListener('change',function(e){
+  if(e.target.id==='qeQty'||e.target.id==='qeRate'){
+    const o=document.getElementById(e.target.id+'Other'), oth=(e.target.value==='other');
+    o.style.display=oth?'block':'none'; if(oth) o.focus();
+    qeUpdate();
+  }
+});
 function quickAdd(){
   const p=getPerson(currentPersonId); if(!p) return;
   const ds=document.getElementById('qeDate').value;
@@ -1480,8 +1512,8 @@ function quickAdd(){
     if(amount<=0){ toast('رقم درج کریں'); return; }
     entry={mode:'amount',amount,total:amount};
   } else {
-    const qty=parseFloat(document.getElementById('qeQty').value)||0;
-    const price=parseFloat(document.getElementById('qeRate').value)||0;
+    const qty=qeVal('qeQty');
+    const price=qeVal('qeRate');
     if(qty<=0){ toast('مقدار درج کریں'); return; }
     if(price<=0){ toast('ریٹ درج کریں'); return; }
     entry={mode:'qty',qty,price,total:qty*price,unitAbbrev:(p.unit[0]||'')};
@@ -1492,7 +1524,7 @@ function quickAdd(){
   current.entries[k]=buildDay(items);
   savePMonth(currentPersonId,y,m,current);
   viewYear=y; viewMonth=m;
-  document.getElementById('qeQty').value=''; document.getElementById('qeAmt').value=''; qeUpdate();
+  document.getElementById('qeQty').value=''; document.getElementById('qeQtyOther').value=''; document.getElementById('qeQtyOther').style.display='none'; document.getElementById('qeAmt').value=''; qeUpdate();
   render();
   toast('✅ '+fmt(entry.total)+' روپے جمع ہو گئے');
 }
@@ -2579,6 +2611,6 @@ setInterval(checkAutoBackups, 60000);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#026" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#028" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
