@@ -492,7 +492,7 @@
   .qe select{width:100%;margin-top:0;padding:4px 6px 4px 20px;font-size:14px;text-align:center;text-align-last:center;border-radius:8px;border:1px solid #C7D6E8;background-color:#F6FAFD;color:#12324F;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background-position:left 6px center;}
   .qe #qeQtyOther,.qe #qeRateOther{display:none;}
 
-  /* ===== DDL#029: فون کے اوپر/نیچے کی پٹیوں (اسٹیٹس بار / نیویگیشن بار) کے نیچے کچھ نہ چھپے ===== */
+  /* ===== DDL#030: فون کے اوپر/نیچے کی پٹیوں (اسٹیٹس بار / نیویگیشن بار) کے نیچے کچھ نہ چھپے ===== */
   body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));}
   body.onperson{padding-bottom:0;}
   #personScreen{height:calc(100vh - 22px - env(safe-area-inset-top,0px));height:calc(100dvh - 22px - env(safe-area-inset-top,0px));}
@@ -995,8 +995,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#029";
-const UPDATE_NOTE='🆕 DDL#029: نیچے کے بٹن فون کے نیویگیشن بار سے اوپر، پورا صفحہ سکرین کے اندر؛ گوگل ڈرائیو بیک اپ بند ہو تو ہوم پر یاد دہانی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#030";
+const UPDATE_NOTE='🆕 DDL#030: فوری اندراج میں پچھلی انٹری کی مقدار اور ریٹ خود لگے ہوتے ہیں — صرف «جمع کریں» دبائیں، بدلنا ہو تو بدل لیں'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 document.getElementById('versionTag').textContent=APP_VERSION;
@@ -1482,6 +1482,41 @@ function qeBuildSelects(p){
   const sel=document.getElementById('qeRate');
   sel.innerHTML=rates.map(r=>`<option value="${r}">${r}</option>`).join('')+'<option value="other">دیگر ✎</option>';
   sel.value=String(pr>0?pr:180);
+  qePrefill(p);
+}
+/* DDL#030: پچھلی انٹری کی مقدار اور ریٹ پہلے سے لگے ہوں — ایک بٹن سے جمع، بدلنا ہو تو بدل لیں */
+function qeLastItem(personId){
+  try{
+    const now=new Date();
+    for(let back=0;back<24;back++){
+      const dt=new Date(now.getFullYear(),now.getMonth()-back,1);
+      const mo=loadPMonth(personId,dt.getFullYear(),dt.getMonth());
+      const keys=Object.keys(mo.entries||{});
+      let best=null;
+      keys.forEach(k=>{
+        const items=dayItems(mo.entries[k]).filter(i=>i&&i.mode==='qty'&&i.qty>0&&i.price>0);
+        if(!items.length) return;
+        const day=parseInt(String(k).split('-').pop(),10)||0;
+        if(!best||day>=best.day) best={day:day,item:items[items.length-1]};
+      });
+      if(best) return best.item;
+    }
+  }catch(e){}
+  return null;
+}
+function qeSetSel(id,val){
+  const sel=document.getElementById(id), oth=document.getElementById(id+'Other');
+  const has=Array.from(sel.options).some(o=>o.value===String(val));
+  if(has){ sel.value=String(val); oth.style.display='none'; oth.value=''; }
+  else { sel.value='other'; oth.value=String(val); oth.style.display='block'; }
+}
+function qePrefill(p){
+  if(!p||p.unit==='رقم') return;
+  const last=qeLastItem(p.id);
+  if(!last) return;
+  qeSetSel('qeQty',last.qty);
+  qeSetSel('qeRate',last.price);
+  qeUpdate();
 }
 function qeVal(id){
   const v=document.getElementById(id).value;
@@ -1510,8 +1545,10 @@ document.addEventListener('change',function(e){
     qeUpdate();
   }
 });
+let _qaLast=0;
 function quickAdd(){
   const p=getPerson(currentPersonId); if(!p) return;
+  if(Date.now()-_qaLast<800) return; // غلطی سے دو بار دبنے سے دوہری انٹری نہ ہو
   const ds=document.getElementById('qeDate').value;
   const mt=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ds||'');
   if(!mt){ toast('تاریخ چنیں'); return; }
@@ -1528,13 +1565,14 @@ function quickAdd(){
     if(price<=0){ toast('ریٹ درج کریں'); return; }
     entry={mode:'qty',qty,price,total:qty*price,unitAbbrev:(p.unit[0]||'')};
   }
+  _qaLast=Date.now();
   const current=loadPMonth(currentPersonId,y,m);
   const k=dk(y,m,d);
   const items=dayItems(current.entries[k]).slice(); items.push(entry);
   current.entries[k]=buildDay(items);
   savePMonth(currentPersonId,y,m,current);
   viewYear=y; viewMonth=m;
-  document.getElementById('qeQty').value=''; document.getElementById('qeQtyOther').value=''; document.getElementById('qeQtyOther').style.display='none'; document.getElementById('qeAmt').value=''; qeUpdate();
+  document.getElementById('qeAmt').value=''; qeUpdate();
   render();
   toast('✅ '+fmt(entry.total)+' روپے جمع ہو گئے');
 }
@@ -2618,7 +2656,7 @@ posterFontsReady();
 MILK_IMG.src='images/milkman.webp';
 checkAutoBackups();
 setInterval(checkAutoBackups, 60000);
-/* DDL#029: ریکارڈ ہو مگر ڈرائیو بیک اپ نہ جڑا ہو تو ہوم پر یاد دہانی */
+/* DDL#030: ریکارڈ ہو مگر ڈرائیو بیک اپ نہ جڑا ہو تو ہوم پر یاد دہانی */
 function updateDriveWarn(){
   try{
     const el=document.getElementById('driveWarn'); if(!el) return;
@@ -2632,6 +2670,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#029" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#030" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
