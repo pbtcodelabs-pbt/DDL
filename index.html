@@ -500,6 +500,25 @@
   .modal{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));}
   .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px));}
   .drive-warn{margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.45);color:#FFB3B3;font-size:13.5px;line-height:1.8;text-align:center;cursor:pointer;}
+
+  /* ===== DDL#031: ہر صفحے پر نیچے مستقل پٹی — پیچھے / ہوم / آگے ===== */
+  :root{--nb:calc(54px + env(safe-area-inset-bottom,0px));}
+  .appnav{position:fixed;left:0;right:0;bottom:0;z-index:65;direction:ltr;display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:7px 14px calc(7px + env(safe-area-inset-bottom,0px));background:#0F2A45;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.35);}
+  .appnav button{flex:1;max-width:110px;height:40px;border:1px solid #2C4E72;border-radius:12px;background:#1B3E60;color:#fff;
+    font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+  .appnav button:active{transform:scale(.96);}
+  .appnav button:disabled{opacity:.3;cursor:default;}
+  .appnav #navHome{background:var(--navy);color:#fff;border-color:var(--navy);font-size:20px;}
+  body{padding-bottom:calc(var(--nb) + 16px);}
+  body.onperson{padding-bottom:0;}
+  #personScreen{height:calc(100vh - 22px - env(safe-area-inset-top,0px) - var(--nb));height:calc(100dvh - 22px - env(safe-area-inset-top,0px) - var(--nb));}
+  .pfit{padding-bottom:6px;}
+  .overlay{padding-bottom:var(--nb);}
+  .modal{padding-bottom:16px;max-height:calc(100vh - var(--nb) - 10px);max-height:calc(100dvh - var(--nb) - 10px);}
+  .toast{bottom:calc(var(--nb) + 12px);}
+  #editDate{width:100%;padding:8px 10px;font-size:15px;text-align:center;border-radius:10px;border:1px solid #C7D6E8;background:#F6FAFD;color:#12324F;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+  @media print{.appnav{display:none!important;}}
 </style>
 <script>window.APP_UPD_LANG='ur';</script>
 <script>
@@ -777,6 +796,8 @@
 
     <!-- edit mode -->
     <div id="dayEditBox" style="display:none;">
+      <div class="field-label">تاریخ</div>
+      <input type="date" id="editDate">
       <div class="field-label">کس سے لیا؟</div>
       <div class="chip-row src-row" id="srcChips"></div>
       <div class="mode-tabs" id="modeTabs" style="margin-top:10px">
@@ -983,6 +1004,11 @@
   </div>
 </div>
 
+<div class="appnav" id="appNav">
+  <button type="button" id="navBack" onclick="navBack()" title="پیچھے">&#8592;</button>
+  <button type="button" id="navHome" onclick="navHome()" title="ہوم">&#127968;</button>
+  <button type="button" id="navFwd" onclick="navFwd()" title="آگے">&#8594;</button>
+</div>
 <div class="toast" id="toast" style="z-index:70"></div>
 
 <div id="printArea"></div>
@@ -995,9 +1021,83 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#030";
-const UPDATE_NOTE='🆕 DDL#030: فوری اندراج میں پچھلی انٹری کی مقدار اور ریٹ خود لگے ہوتے ہیں — صرف «جمع کریں» دبائیں، بدلنا ہو تو بدل لیں'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#031";
+const UPDATE_NOTE='🆕 DDL#031: ہر صفحے پر نیچے پیچھے/ہوم/آگے کے بٹن؛ ایڈٹ میں تاریخ بھی بدل سکتے ہیں؛ ہیلپ ڈیسک مائک کی اجازت درست'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
+
+/* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
+(function(){
+  var stack=[{t:'h'}], idx=0, busy=false;
+  var _goHome=goHome, _openPerson=openPerson;
+  function same(a,b){ return a.t===b.t && (a.t==='h' || a.id===b.id); }
+  function push(st){
+    if(busy) return;
+    if(same(stack[idx],st)){ upd(); return; }
+    stack=stack.slice(0,idx+1); stack.push(st); idx=stack.length-1; upd();
+  }
+  window.goHome=function(){ _goHome(); push({t:'h'}); };
+  window.openPerson=function(id){ _openPerson(id); push({t:'p',id:id}); };
+  function openOvs(){ return Array.prototype.slice.call(document.querySelectorAll('.overlay.show')); }
+  function topOv(){
+    var list=openOvs(), best=null, bz=-1;
+    list.forEach(function(o){ var z=parseInt(getComputedStyle(o).zIndex,10)||0; if(z>=bz){ bz=z; best=o; } });
+    return best;
+  }
+  function closeOv(o){
+    var c=o.querySelector('.close');
+    if(c) c.click(); else o.classList.remove('show');
+    if(o.classList.contains('show')) o.classList.remove('show');
+  }
+  function upd(){
+    var b=document.getElementById('navBack'), f=document.getElementById('navFwd'), h=document.getElementById('navHome');
+    if(!b||!f||!h) return;
+    var ov=openOvs().length>0;
+    b.disabled=!(ov||idx>0);
+    f.disabled=ov||idx>=stack.length-1;
+    h.disabled=false;
+  }
+  function go(){
+    var st=stack[idx];
+    if(st.t==='p' && !getPerson(st.id)){ st={t:'h'}; stack[idx]=st; }
+    busy=true;
+    try{ if(st.t==='p') _openPerson(st.id); else _goHome(); }catch(e){}
+    busy=false; upd();
+  }
+  window.navBack=function(){
+    var o=topOv();
+    if(o){ closeOv(o); upd(); return; }
+    if(idx>0){ idx--; go(); }
+  };
+  window.navFwd=function(){
+    if(openOvs().length) return;
+    if(idx<stack.length-1){ idx++; go(); }
+  };
+  window.navHome=function(){
+    openOvs().forEach(closeOv);
+    if(stack[idx].t!=='h'){ _goHome(); push({t:'h'}); }
+    window.scrollTo(0,0); upd();
+  };
+  try{
+    var mo=new MutationObserver(upd);
+    document.querySelectorAll('.overlay').forEach(function(o){ mo.observe(o,{attributes:true,attributeFilter:['class']}); });
+  }catch(e){}
+  upd();
+})();
+
+/* ===== DDL#031: ہیلپ ڈیسک کا مائک — کھولنے سے پہلے مائک کی اجازت مانگ لیں ===== */
+(function(){
+  var asked=false;
+  document.addEventListener('click',function(e){
+    try{
+      var b=e.target&&e.target.closest?e.target.closest('[onclick*="openHelpDesk"]'):null;
+      if(!b||asked) return;
+      var md=navigator.mediaDevices;
+      if(!md||!md.getUserMedia) return;
+      asked=true;
+      md.getUserMedia({audio:true}).then(function(st){ try{ st.getTracks().forEach(function(t){ t.stop(); }); }catch(x){} }).catch(function(){});
+    }catch(x){}
+  },true);
+})();
 
 document.getElementById('versionTag').textContent=APP_VERSION;
 /* یکساں اپڈیٹ نظام (AIO، فروٹ/سبزی منڈی، مکتبہ وغیرہ جیسا): نیا ورژن اترے تو ریت گھڑی والا کارڈ،
@@ -1693,6 +1793,7 @@ function showDayView(entry, p){
 }
 
 function showDayEdit(p){
+  document.getElementById('editDate').value=dk(viewYear,viewMonth,selectedDay);
   document.getElementById('dayViewBox').style.display='none';
   document.getElementById('dayEditBox').style.display='block';
   document.getElementById('cancelEditBtn').style.display = dayHasEntry ? 'block':'none';
@@ -1790,8 +1891,19 @@ function updateDayTotals(){
 
 function closeDay(){ document.getElementById('dayOverlay').classList.remove('show'); selectedDay=null; }
 
+/* DDL#031: اندراج کی تاریخ (ایڈٹ میں بدلی جا سکتی ہے) */
+function editDateParts(){
+  const v=(document.getElementById('editDate').value||'').trim();
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if(!m) return null;
+  const y=+m[1], mo=+m[2]-1, d=+m[3];
+  const t=new Date(y,mo,d);
+  if(t.getFullYear()!==y||t.getMonth()!==mo||t.getDate()!==d) return null;
+  return {y:y,m:mo,d:d};
+}
 function saveEntry(){
   const p=getPerson(currentPersonId);
+  if(!editDateParts()){ toast('تاریخ درست درج کریں'); return; }
   let entry;
   if(currentMode==='qty'){
     const qty=parseFloat(document.getElementById('qtyInput').value)||0;
@@ -1818,8 +1930,9 @@ function saveEntry(){
 let pendingEntry=null;
 function showConfirm(entry,p){
   pendingEntry=entry;
-  const d=new Date(viewYear,viewMonth,selectedDay);
-  document.getElementById('cfDate').textContent=(p?p.name+' — ':'')+selectedDay+' '+URDU_MONTHS[viewMonth]+' '+viewYear+'، '+URDU_DAYS[d.getDay()];
+  const T=editDateParts()||{y:viewYear,m:viewMonth,d:selectedDay};
+  const d=new Date(T.y,T.m,T.d);
+  document.getElementById('cfDate').textContent=(p?p.name+' — ':'')+T.d+' '+URDU_MONTHS[T.m]+' '+T.y+'، '+URDU_DAYS[d.getDay()];
   let calc='';
   if(entry.mode==='qty') calc=`<span class="num">${entry.qty}</span>&nbsp; ${p?p.unit:''} &nbsp;×&nbsp; <span class="num">${fmt(entry.price)}</span>&nbsp; روپے`;
   else if(entry.mode==='amount') calc='براہ راست رقم';
@@ -1828,28 +1941,54 @@ function showConfirm(entry,p){
   document.getElementById('cfCalc').innerHTML=calc;
   document.getElementById('cfAmt').textContent='= '+fmt(entry.total)+' روپے';
   // اسی دن پہلے سے اندراج ہوں تو دن کا نیا کل بھی بتائیں
-  const others=dayItems(loadPMonth(currentPersonId,viewYear,viewMonth).entries[dk(viewYear,viewMonth,selectedDay)]).filter((_,i)=>i!==editingIdx);
+  const sameDay=(T.y===viewYear&&T.m===viewMonth&&T.d===selectedDay);
+  const others=dayItems(loadPMonth(currentPersonId,T.y,T.m).entries[dk(T.y,T.m,T.d)]).filter((_,i)=>!(sameDay&&i===editingIdx));
   const before=others.reduce((s,i)=>s+(i.total||0),0);
   document.getElementById('cfQ').textContent='یہ '+fmt(entry.total)+' روپے کھاتے میں جمع کر دوں؟'+(others.length?(' (آج پہلے سے '+fmt(before)+' — دن کا کل '+fmt(before+entry.total)+')'):'');
   openBox('confirmOverlay');
 }
 function closeConfirm(){ closeBox('confirmOverlay'); pendingEntry=null; }
 function commitEntry(entry){
-  const current=loadPMonth(currentPersonId,viewYear,viewMonth);
-  const k=dk(viewYear,viewMonth,selectedDay);
-  const items=dayItems(current.entries[k]).slice();
-  if(editingIdx!=null && items[editingIdx]) items[editingIdx]=entry; else items.push(entry);
-  editingIdx=null;
-  current.entries[k]=buildDay(items);
-  savePMonth(currentPersonId,viewYear,viewMonth,current);
+  const T=editDateParts()||{y:viewYear,m:viewMonth,d:selectedDay};
+  const oy=viewYear, om=viewMonth, od=selectedDay;
+  const moved=!(T.y===oy&&T.m===om&&T.d===od);
+  const current=loadPMonth(currentPersonId,oy,om);
+  const k=dk(oy,om,od);
+  if(!moved){
+    const items=dayItems(current.entries[k]).slice();
+    if(editingIdx!=null && items[editingIdx]) items[editingIdx]=entry; else items.push(entry);
+    editingIdx=null;
+    current.entries[k]=buildDay(items);
+    savePMonth(currentPersonId,oy,om,current);
+  } else {
+    // تاریخ بدلی گئی: پرانے دن سے یہ اندراج ہٹائیں، نئے دن میں لگائیں
+    if(editingIdx!=null){
+      const oldItems=dayItems(current.entries[k]).slice();
+      if(oldItems[editingIdx]){
+        oldItems.splice(editingIdx,1);
+        const oldDay=buildDay(oldItems);
+        if(oldDay) current.entries[k]=oldDay; else delete current.entries[k];
+      }
+    }
+    editingIdx=null;
+    const sameMonth=(T.y===oy&&T.m===om);
+    const target=sameMonth?current:loadPMonth(currentPersonId,T.y,T.m);
+    const tk=dk(T.y,T.m,T.d);
+    const tItems=dayItems(target.entries[tk]).slice(); tItems.push(entry);
+    target.entries[tk]=buildDay(tItems);
+    savePMonth(currentPersonId,oy,om,current);
+    if(!sameMonth) savePMonth(currentPersonId,T.y,T.m,target);
+    viewYear=T.y; viewMonth=T.m;
+  }
   closeDay();
   render();
+  return T;
 }
 function confirmSave(){
   if(!pendingEntry) return;
   const entry=pendingEntry;
   closeConfirm();
-  const day=selectedDay;
+  const day=editDateParts()?editDateParts().d:selectedDay;
   commitEntry(entry);
   toast('✅ '+fmt(entry.total)+' روپے جمع ہو گئے');
   const dayTot=(loadPMonth(currentPersonId,viewYear,viewMonth).entries[dk(viewYear,viewMonth,day)]||{}).total||entry.total;
@@ -2670,6 +2809,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#030" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#031" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
