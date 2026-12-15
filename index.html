@@ -690,6 +690,17 @@
   .ss-chip{flex:1 1 0;min-width:0;padding:4px 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg-soft);color:var(--ink);font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ss-chip.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8}
   .ss-chip.biz.on{background:#0F9D58;border-color:#0F9D58}
+  /* DDL#043: پوسٹر پر ہی نمبر بدلیں / فون بک / مٹائیں */
+  .ss-edbtn{display:block;margin:4px auto 2px;padding:3px 14px;border-radius:999px;border:1.5px dashed #1D4ED8;background:#EFF6FF;color:#1D4ED8;font-family:inherit;font-size:13px;cursor:pointer}
+  #ssEdit{display:none;margin:4px 0;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg-soft)}
+  #ssEdit.on{display:block}
+  .se-row{display:flex;gap:6px;align-items:center;margin:4px 0}
+  .se-row b{flex:0 0 auto;font-size:13px;font-weight:normal;color:var(--muted)}
+  .se-row input{flex:1 1 0;min-width:0;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);font-size:15px;direction:ltr;text-align:right;font-family:inherit}
+  .se-row button{flex:0 0 auto;width:38px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:17px;cursor:pointer}
+  .se-act{display:flex;gap:6px;margin-top:6px}
+  .se-act button{flex:1;padding:7px;border-radius:10px;border:0;font-family:inherit;font-size:14px;cursor:pointer}
+  .se-act .ok{background:#16A34A;color:#fff} .se-act .no{background:#E2E8F0;color:#334155}
   .act-row{display:flex;gap:8px;margin:6px 0 4px}
   .act-row button{flex:1;padding:11px 6px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
   .act-row .btn-save{background:#F59E0B;color:#2b1a00;border:none}
@@ -996,6 +1007,12 @@
       <div class="ss-lab">💬 سبز بٹن کس نمبر اور کس واٹس ایپ (سادہ / بزنس) پر جائے — چن لیں، یاد رہتا ہے</div>
       <div class="ss-row" id="ssNums"></div>
       <div class="ss-row" id="ssApps"></div>
+      <button type="button" class="ss-edbtn" id="ssEdBtn" onclick="ssEdOpen()">✏️ نمبر بدلیں / فون بک سے لیں</button>
+      <div id="ssEdit">
+        <div class="se-row"><b>نمبر 1</b><input type="tel" id="seP1" inputmode="tel" placeholder="03001234567"><button type="button" onclick="ssPick(1)" title="فون بک سے">📇</button><button type="button" onclick="ssClr(1)" title="مٹائیں">✕</button></div>
+        <div class="se-row"><b>نمبر 2</b><input type="tel" id="seP2" inputmode="tel" placeholder="03211234567"><button type="button" onclick="ssPick(2)" title="فون بک سے">📇</button><button type="button" onclick="ssClr(2)" title="مٹائیں">✕</button></div>
+        <div class="se-act"><button type="button" class="ok" onclick="ssEdSave()">✅ محفوظ کریں</button><button type="button" class="no" onclick="ssEdClose()">بند</button></div>
+      </div>
     </div>
     <div id="edDock" style="display:none">
       <div class="ed-bar">
@@ -1129,9 +1146,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#042";
+const APP_VERSION="DDL#043";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#043":"✏️ پوسٹر والے صفحے پر ہی «نمبر بدلیں»: دونوں موبائل نمبر لکھیں / بدلیں، 📇 فون بک سے لیں، ✕ سے مٹائیں — کھاتے میں جانے کی ضرورت نہیں",
   "DDL#042":"📱 ہر کھاتے میں دو موبائل نمبر صاف لکھے: «موبائل نمبر 1 / 2»؛ پوسٹر پر نمبر اور واٹس ایپ (سادہ / بزنس) چنیں — سبز بٹن اسی کی چیٹ کھولتا ہے",
   "DDL#041":"💬 «زمان بھائی کو پوسٹر بھیجیں» اب سیدھا زمان بھائی کی واٹس ایپ چیٹ کھولتا ہے (پوسٹر کاپی — لکھنے کی جگہ دبا کر Paste ← Send)؛ سب ایپس والی شیئر پٹی صرف «↗️ شیئر» بٹن سے",
   "DDL#040":"📤 پوسٹر بھیجنا پھر پرانے طریقے پر: سبز بٹن ← واٹس ایپ ← زمان کی چیٹ چنیں ← Send؛ پوسٹر تیار نہ ہو تو «تیار — اب بھیجیں» کا انتظار (اب نیچے ڈاؤن لوڈ والی پٹی نہیں آتی)",
@@ -3050,8 +3068,9 @@ function renderSendSel(){
   const nm=(S.p&&S.p.name)||'';
   btn.textContent = (nm && S.num) ? ('💬 '+nm+' کو پوسٹر بھیجیں') : '📤 پوسٹر واٹس ایپ پر بھیجیں';   /* DDL#041: نام والا بٹن = سیدھا اسی کی چیٹ */
   const cb=document.getElementById('shareBtn2'); if(cb) cb.style.display = has ? '' : 'none';   /* «↗️ شیئر» = سب ایپس والی پٹی (صرف اسی بٹن سے) */
-  if(!has){ box.style.display='none'; return; }
-  box.style.display='';
+  box.style.display='';   /* DDL#043: نمبر نہ ہو تب بھی — یہیں سے لگا سکیں */
+  const eb=document.getElementById('ssEdBtn'); if(eb) eb.textContent = has ? '✏️ نمبر بدلیں / فون بک سے لیں' : '➕ موبائل نمبر لگائیں (فون بک سے بھی)';
+  if(!has){ document.getElementById('ssNums').innerHTML=''; document.getElementById('ssApps').innerHTML=''; return; }
   const raw=[S.p.phone,S.p.phone2];
   let h='';
   [0,1].forEach(k=>{ if(S.nums[k]) h+='<button type="button" class="ss-chip'+(k===S.i?' on':'')+'" onclick="pickSendNum('+k+')">نمبر '+(k+1)+' · <span dir="ltr">'+String(raw[k]).replace(/[<>&]/g,'')+'</span></button>'; });
@@ -3065,6 +3084,28 @@ function savePersonPref(k,v){
   if(i<0) return; people[i][k]=v; savePeople(people); renderSendSel();
 }
 function pickSendNum(i){ savePersonPref('sendNum',i); }
+/* DDL#043 (مالک کا حکم): پوسٹر پر ہی دونوں نمبر بدلیں / فون بک سے لیں / مٹائیں — کھاتے میں جائے بغیر (وہی phone / phone2) */
+function ssEdOpen(){ const p=getPerson(currentPersonId)||{}; document.getElementById('seP1').value=p.phone||''; document.getElementById('seP2').value=p.phone2||''; document.getElementById('ssEdit').classList.add('on'); }
+function ssEdClose(){ document.getElementById('ssEdit').classList.remove('on'); }
+function ssClr(k){ const e=document.getElementById('seP'+k); e.value=''; e.focus(); }
+async function ssPick(k){
+  if(!(navigator.contacts && navigator.contacts.select)){ toast('اس فون / براؤزر میں فون بک نہیں کھلتی — نمبر خود لکھ دیں'); return; }
+  try{
+    const r=await navigator.contacts.select(['name','tel'],{multiple:false}); const c=r&&r[0]; if(!c) return;
+    const tels=(c.tel||[]).map(t=>String(t).trim()).filter(Boolean); if(!tels.length){ toast('اس رابطے میں نمبر نہیں'); return; }
+    let t=tels[0]; if(tels.length>1){ const ch=prompt('کون سا نمبر؟\n'+tels.map((x,i)=>(i+1)+') '+x).join('\n'),'1'); const i=parseInt(ch,10)-1; if(!(i>=0&&i<tels.length)) return; t=tels[i]; }
+    let d=t.replace(/[^\d+]/g,''); if(/^\+?92\d{10}$/.test(d)) d='0'+d.replace(/^\+?92/,''); document.getElementById('seP'+k).value=d;   /* +92… → 03… */
+  }catch(e){ if(e&&e.name!=='AbortError') toast('فون بک نہیں کھلی ('+(e.name||'?')+')'); }
+}
+function ssEdSave(){
+  const a=document.getElementById('seP1').value.trim(), b=document.getElementById('seP2').value.trim();
+  for(const v of [a,b]){ if(v && !waNumber(v)){ toast('نمبر درست نہیں: '+v); return; } }
+  const people=loadPeople(), i=people.findIndex(x=>x.id===currentPersonId); if(i<0) return;
+  people[i].phone=a||b; people[i].phone2=a?b:'';   /* نمبر 1 خالی ہو تو نمبر 2 اوپر آ جائے */
+  if(!waNumber(people[i].phone2) && people[i].sendNum===1) people[i].sendNum=0;
+  savePeople(people); try{ dataChanged(); }catch(e){}
+  ssEdClose(); renderSendSel(); toast('✅ نمبر محفوظ — '+(people[i].name||''));
+}
 function pickSendApp(a){ savePersonPref('sendApp',a); }
 function openWaChat(num,app){
   const web='https://wa.me/'+num;
@@ -3334,6 +3375,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#042" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#043" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
