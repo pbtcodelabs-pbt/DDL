@@ -673,7 +673,7 @@
 })();
 </script>
 <style id="pedCss">
-  /* (DDL#034) پوسٹر ایڈیٹر */
+  /* (DDL#035) پوسٹر ایڈیٹر */
   .pmodal .prev-wrap{position:sticky;top:-20px;z-index:3;background:var(--panel);padding:2px 0 6px;margin:0 -4px;}
   #pv{position:relative;width:fit-content;margin:0 auto;}
   .pmodal .poster-prev{aspect-ratio:9/16;height:40vh;height:40dvh;width:auto;max-width:100%;object-fit:contain;margin:0 auto;display:block;cursor:pointer;touch-action:manipulation;}
@@ -2147,7 +2147,7 @@ let posterBlob=null, posterName='';
 let posterHighlight=null;
 /* آئندہ حاضری کی تاریخ میں ہاتھ سے آگے/پیچھے (صرف اسی پوسٹر کے لیے) */
 let posterShift=0;
-/* ===== (DDL#034) پوسٹر ایڈیٹر — ہر لفظ / لائن / ڈبے کا فونٹ، سائز، موٹائی، رنگ، پس منظر اور بارڈر؛ ہر تبدیلی فوراً پوسٹر پر ===== */
+/* ===== (DDL#035) پوسٹر ایڈیٹر — ہر لفظ / لائن / ڈبے کا فونٹ، سائز، موٹائی، رنگ، پس منظر اور بارڈر؛ ہر تبدیلی فوراً پوسٹر پر ===== */
 const PFONTS=[
   {id:'noori',name:'نوری نستعلیق',fam:'Noori'},
   {id:'ksh',name:'نوری کشیدہ',fam:'NooriKasheeda'},
@@ -2933,7 +2933,7 @@ function dataUrlToBlob(u){
   return new Blob([a],{type:'image/png'});
 }
 async function openChatWithPoster(num){
-  /* (DDL#034) پوسٹر تازہ بنے، کلپ بورڈ میں کاپی ہو (ضرورت پر دوبارہ کوشش)، تب چیٹ کھلے۔
+  /* (DDL#035) پوسٹر تازہ بنے، کلپ بورڈ میں کاپی ہو (ضرورت پر دوبارہ کوشش)، تب چیٹ کھلے۔
      کاپی نہ ہو تو خرابی کا نام دکھے اور شیئر کھل جائے — خالی چیٹ نہ کھلے */
   let err='', ok=false;
   try{ window.focus(); }catch(e){}
