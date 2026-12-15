@@ -685,14 +685,15 @@
   #cleanView .cv-bar button{flex:1;max-width:200px;padding:12px 8px;border-radius:12px;border:none;background:rgba(255,255,255,.9);color:#0F2A45;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
   #cleanView .cv-bar button.g{background:#25D366;color:#053d22}
   #sendSel{margin:2px 0 4px}
-  .ss-row{display:flex;gap:6px;justify-content:center;margin:4px 0;flex-wrap:wrap}
-  .ss-chip{flex:1 1 0;min-width:0;padding:7px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg-soft);color:var(--ink);font-size:14px;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ss-lab{text-align:center;font-size:12px;color:var(--muted);margin:2px 0}
+  .ss-row{display:flex;gap:6px;justify-content:center;margin:3px 0;flex-wrap:nowrap}
+  .ss-chip{flex:1 1 0;min-width:0;padding:4px 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg-soft);color:var(--ink);font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ss-chip.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8}
   .ss-chip.biz.on{background:#0F9D58;border-color:#0F9D58}
   .act-row{display:flex;gap:8px;margin:6px 0 4px}
   .act-row button{flex:1;padding:11px 6px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
   .act-row .btn-save{background:#F59E0B;color:#2b1a00;border:none}
-  .pmodal.ed-closed .poster-prev{height:52vh;height:52dvh}
+  .pmodal.ed-closed .poster-prev{height:40vh;height:40dvh}
   .ed-bar{display:flex;align-items:center;gap:5px;margin:5px 0 0;}
   .ed-bar .tg{flex:1;min-width:0;text-align:center;font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:4px 6px;}
   .ed-b{flex:0 0 auto;border:1px solid var(--line);background:var(--bg-soft);color:var(--ink);border-radius:9px;padding:5px 10px;font-size:14px;line-height:1.35;cursor:pointer;font-family:inherit;}
@@ -992,6 +993,7 @@
     <div class="modal-head"><h2 id="posterTitle">حاضری پوسٹر</h2><button class="close" onclick="closePoster()">✕</button></div>
     <div class="prev-wrap"><div id="pv"><img class="poster-prev" id="posterImg" alt="پوسٹر" onclick="pvTap(event)"><div id="selBox"></div></div></div>
     <div id="sendSel" style="display:none">
+      <div class="ss-lab">💬 «چیٹ کھولیں» بٹن کے لیے نمبر اور واٹس ایپ چنیں</div>
       <div class="ss-row" id="ssNums"></div>
       <div class="ss-row" id="ssApps"></div>
     </div>
@@ -1045,11 +1047,11 @@
       <div class="next-adj"><button type="button" onclick="msgScale(-0.1)">− چھوٹی</button><span class="next-show" id="msgSize">100%</span><button type="button" onclick="msgScale(0.1)">+ بڑی</button></div>
     </div>
     <div class="modal-actions send-bar">
-      <button class="btn-wa" id="waMainBtn" onclick="sendMain()">📤 پوسٹر واٹس ایپ پر بھیجیں</button>
+      <button class="btn-wa" id="waMainBtn" onclick="sendShare()">📤 پوسٹر واٹس ایپ پر بھیجیں</button>
     </div>
     <div class="act-row" id="actRow">
       <button class="btn-save" onclick="savePosterFile()">💾 سیو</button>
-      <button class="btn-secondary" id="shareBtn2" onclick="sendShare()" title="شیئر شیٹ سے بھیجیں">↗ شیئر</button>
+      <button class="btn-secondary" id="shareBtn2" onclick="sendChatOpen()" title="چنے ہوئے نمبر کی چیٹ کھولیں (پوسٹر کاپی ہو کر)">💬 چیٹ کھولیں</button>
       <button class="btn-secondary" id="edToggle" onclick="toggleEd()">✏️ ایڈٹ پینل</button>
     </div>
   </div>
@@ -1060,8 +1062,8 @@
   <img id="cleanImg" alt="پوسٹر">
   <button type="button" class="cv-x" onclick="closeClean();event.stopPropagation()">✕</button>
   <div class="cv-bar" onclick="event.stopPropagation()">
-    <button type="button" onclick="sendShare()">📤 شیئر</button>
-    <button type="button" onclick="closeClean();sendMain()" class="g">💬 چیٹ میں بھیجیں</button>
+    <button type="button" onclick="sendShare()" class="g">📤 بھیجیں</button>
+    <button type="button" onclick="closeClean();sendChatOpen()">💬 چیٹ کھولیں</button>
   </div>
 </div>
 
@@ -1127,9 +1129,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#038";
+const APP_VERSION="DDL#039";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#039":"🔧 پوسٹر پھر وہیں پہنچتا ہے: مرکزی سبز بٹن واپس شیئر پر (واٹس ایپ چنیں ← زمان کی چیٹ، پوسٹر خود لگ کر آتا ہے) — جو پہلے چلتا تھا؛ «💬 چیٹ کھولیں» الگ بٹن (چنے ہوئے نمبر / سادہ یا بزنس واٹس ایپ کی چیٹ، پوسٹر کاپی ہو کر)؛ شیئر ناکام ہو تو خرابی کا نام دکھتا ہے",
   "DDL#038":"📤 پوسٹر بھیجنا پکا: صرف پوسٹر ہی جائے (پینل / بٹن کبھی نہیں)؛ پوسٹر کو ٹچ کریں تو صاف فل اسکرین پوسٹر کھلتا ہے (اسکرین شاٹ لیں تو بھی صرف پوسٹر)؛ بھیجنے کے بٹن دہرے ٹچ سے دو بار نہیں چلتے",
   "DDL#037":"🚀 اپڈیٹ تیز اور نظر آنے والی: ورژن بڑا اور صاف؛ اپڈیٹ آتے ہی اوپر پٹی 0→100٪ پھر «پرانا ← نیا + کیا بدلا» (MCS جیسا نظام)۔ پوسٹر: ایڈٹ پینل بند/کھلنے والا (ڈیزائن غلطی سے نہیں بگڑتا)، 💾 سیو سامنے، دو نمبر + سادہ/بزنس واٹس ایپ کا انتخاب اور زمان کی اپنی چیٹ سیدھی کھلتی ہے",
   "DDL#036":"🆕 پوسٹر ایڈیٹر: ہر لفظ / لائن / ڈبے کا فونٹ، سائز، رنگ، پس منظر، بارڈر اور جگہ"
@@ -3040,7 +3043,10 @@ function getSendSel(){
 function renderSendSel(){
   const S=getSendSel(), box=document.getElementById('sendSel'), has=S.nums[0]||S.nums[1];
   const btn=document.getElementById('waMainBtn');
-  if(!has){ box.style.display='none'; btn.textContent='📤 پوسٹر واٹس ایپ پر بھیجیں'; return; }
+  const nm=(S.p&&S.p.name)||'';
+  btn.textContent = nm ? ('📤 '+nm+' کو پوسٹر بھیجیں') : '📤 پوسٹر واٹس ایپ پر بھیجیں';
+  const cb=document.getElementById('shareBtn2'); if(cb) cb.style.display = has ? '' : 'none';
+  if(!has){ box.style.display='none'; return; }
   box.style.display='';
   const raw=[S.p.phone,S.p.phone2];
   let h='';
@@ -3049,7 +3055,6 @@ function renderSendSel(){
   document.getElementById('ssApps').innerHTML=
     '<button type="button" class="ss-chip'+(S.app==='wa'?' on':'')+'" onclick="pickSendApp(\'wa\')">واٹس ایپ (سادہ)</button>'+
     '<button type="button" class="ss-chip biz'+(S.app==='biz'?' on':'')+'" onclick="pickSendApp(\'biz\')">واٹس ایپ بزنس</button>';
-  btn.textContent='📤 '+S.p.name+' کی چیٹ کھولیں';
 }
 function savePersonPref(k,v){
   const people=loadPeople(), i=people.findIndex(x=>x.id===currentPersonId);
@@ -3087,22 +3092,29 @@ async function openChatWithPoster(num,app){
 let _sendBusy=false;
 async function sendGuard(fn){
   if(_sendBusy) return; _sendBusy=true;
-  const ids=['waMainBtn','shareBtn2']; ids.forEach(i=>{ const b=document.getElementById(i); if(b) b.disabled=true; });
   try{ await fn(); }catch(e){}
-  setTimeout(()=>{ _sendBusy=false; ids.forEach(i=>{ const b=document.getElementById(i); if(b) b.disabled=false; }); },1800);
+  setTimeout(()=>{ _sendBusy=false; },1500);
 }
-function sendMain(){
+/* مرکزی بٹن: شیئر شیٹ — صرف پوسٹر کی تصویر؛ واٹس ایپ چنیں، پھر اس نام کی چیٹ، پوسٹر خود لگ کر آتا ہے (یہی راستہ پہلے چلتا تھا) */
+function sendShare(){
+  const p=getPerson(currentPersonId);
+  if(p&&p.name&&canShareFile()) toast('واٹس ایپ چنیں، پھر «'+p.name+'» کی چیٹ');
+  sendGuard(()=>sendPoster());
+}
+function sendMain(){ sendShare(); }
+/* الگ بٹن: چنے ہوئے نمبر کی چیٹ براہِ راست (سادہ / بزنس)، پوسٹر کلپ بورڈ میں کاپی — چیٹ میں Paste */
+function sendChatOpen(){
   const S=getSendSel();
-  sendGuard(()=> S.num ? openChatWithPoster(S.num,S.app) : sendPoster());
+  if(!S.num){ toast('پہلے کھاتے میں واٹس ایپ نمبر لکھیں'); return; }
+  sendGuard(()=>openChatWithPoster(S.num,S.app));
 }
-function sendShare(){ sendGuard(()=>sendPoster()); }
 function openClean(){
   const im=document.getElementById('posterImg'); if(!im||!im.src) return;
   document.getElementById('cleanImg').src=im.src;
   document.getElementById('cleanView').classList.add('on');
 }
 function closeClean(){ document.getElementById('cleanView').classList.remove('on'); }
-function sendChat(){ sendMain(); }
+function sendChat(){ sendChatOpen(); }
 function closePoster(){ closeClean(); closeBox('posterOverlay'); }
 function shareWhatsApp(){ posterHighlight=null; openPoster(false); }
 function canShareFile(){
@@ -3113,7 +3125,7 @@ async function sendPoster(auto){
   const file=new File([posterBlob], posterName, {type:'image/png'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file]}); }   /* صرف پوسٹر — ساتھ کوئی لکھا ہوا پیغام نہیں */
-    catch(e){ if(!auto && e && e.name!=='AbortError') { downloadBlob(posterBlob,posterName); toast('تصویر محفوظ ہو گئی، واٹس ایپ میں بھیج دیں'); } }
+    catch(e){ if(!auto && e && e.name!=='AbortError') { downloadBlob(posterBlob,posterName); toast('شیئر نہ ہو سکا ('+(e.name||'?')+') — تصویر محفوظ ہو گئی، واٹس ایپ میں بھیج دیں'); } }
   } else {
     downloadBlob(posterBlob,posterName);
     toast('پوسٹر تصویر ڈاؤن لوڈ ہو گئی، واٹس ایپ میں بھیج دیں');
@@ -3303,6 +3315,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#038" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#039" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
