@@ -61,3 +61,4 @@
 - DDL#048: اجازت ہونے کے باوجود Chrome کا 📇 picker TypeError دے سکتا ہے — تب پیلا ڈبہ «📒 فون بک کھولیں» (intent APP_CONTACTS) → نمبر Copy → واپسی پر خود لگے (visibilitychange + clipboard.readText)؛ ہر نمبر کے ساتھ 📋۔ اجازت والی alert ہٹا دی۔
 - DDL#049: فون بک ایپ میں نمبر چھونے سے کال لگتی ہے — ہدایت «انگلی دبا کر رکھیں ← Copy»؛ 📋 پہلے خانہ focus (کی بورڈ کا کلپ بورڈ چِپ) + readText پر 1.5s حد؛ picker سے پہلے getProperties۔
 - DDL#050: نام والا بٹن مکمل DDL#035 جیسا — sendMain میں «تیار ہو رہا ہے» کی روک ہٹائی؛ openChatWithPoster ہر بار refreshPoster کر کے نیا پوسٹر کاپی کرتا ہے۔
+- DDL#051: فری Claude (DDL#036–039) کی CSS `.sw{width:32px}` پیغام پوسٹر کی قطاروں (`theme-row sw`) پر لگ کر گولیاں ایک کالم میں چڑھ گئی تھیں — اب `button.sw`۔ نئی CSS کلاس بنائیں تو موجود نام سے نہ ٹکرائے۔
