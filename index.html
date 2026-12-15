@@ -672,6 +672,49 @@
         if(safe()) return run(); pend.push(run); (function wait(){ if(fired) return; if(safe()) run(); else setTimeout(wait, 2000); })(); }, o); }; } }catch(e){}
 })();
 </script>
+<style id="pedCss">
+  /* (DDL#034) پوسٹر ایڈیٹر */
+  .pmodal .prev-wrap{position:sticky;top:-20px;z-index:3;background:var(--panel);padding:2px 0 6px;margin:0 -4px;}
+  #pv{position:relative;width:fit-content;margin:0 auto;}
+  .pmodal .poster-prev{aspect-ratio:9/16;height:40vh;height:40dvh;width:auto;max-width:100%;object-fit:contain;margin:0 auto;display:block;cursor:pointer;touch-action:manipulation;}
+  #selBox{position:absolute;display:none;pointer-events:none;border:3px dashed #FFD54A;border-radius:8px;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 14px rgba(255,213,74,.7);transition:all .12s;}
+  .ed-bar{display:flex;align-items:center;gap:5px;margin:5px 0 0;}
+  .ed-bar .tg{flex:1;min-width:0;text-align:center;font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:4px 6px;}
+  .ed-b{flex:0 0 auto;border:1px solid var(--line);background:var(--bg-soft);color:var(--ink);border-radius:9px;padding:5px 10px;font-size:14px;line-height:1.35;cursor:pointer;font-family:inherit;}
+  .ed-b.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8;}
+  .ed-tabs{display:flex;gap:4px;margin:6px 0 5px;}
+  .ed-tabs button{flex:1;padding:4px 0 3px;border:1px solid var(--line);background:var(--bg-soft);color:var(--ink);border-radius:10px;font-size:12px;line-height:1.35;cursor:pointer;font-family:inherit;}
+  .ed-tabs button b{display:block;font-size:17px;line-height:1.2;font-weight:400;}
+  .ed-tabs button.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8;}
+  .ed-strip{border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);padding:6px 8px;min-height:92px;max-height:28vh;max-height:28dvh;overflow-y:auto;}
+  .ed-row{display:flex;gap:7px;align-items:center;overflow-x:auto;padding:3px 1px;scrollbar-width:none;}
+  .ed-row::-webkit-scrollbar{display:none;}
+  .ed-lab{flex:0 0 auto;font-size:12px;color:var(--muted);}
+  .ed-val{flex:0 0 auto;min-width:50px;text-align:center;font-size:15px;color:var(--ink);}
+  .ed-hint{font-size:13px;color:var(--muted);text-align:center;padding:26px 6px;}
+  .ed-chip{flex:0 0 auto;padding:5px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;white-space:nowrap;font-family:inherit;}
+  .ed-chip.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8;}
+  .ed-rg{flex:1 1 90px;min-width:90px;}
+  .sw{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.55);cursor:pointer;padding:0;box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),inset 0 3px 4px rgba(255,255,255,.45),0 1px 4px rgba(0,0,0,.45);}
+  .sw.on{outline:3px solid #FFD54A;outline-offset:1px;transform:scale(1.1);}
+  .ed-cp{flex:0 0 auto;width:36px;height:32px;border:none;background:none;padding:0;cursor:pointer;}
+  .ed-shade{margin-top:5px;justify-content:center;}
+  .ed-sb{display:inline-flex;align-items:center;gap:8px;}
+  .ed-dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.6);box-shadow:0 1px 4px rgba(0,0,0,.4);flex:0 0 auto;}
+  .ed-meter{display:inline-flex;gap:3px;align-items:flex-end;height:26px;}
+  .ed-meter i{display:block;width:9px;height:14px;border-radius:3px;opacity:.9;}
+  .ed-meter i.on{height:26px;outline:2px solid #FFD54A;opacity:1;}
+  .wheel-wrap{position:relative;height:120px;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);}
+  .wheel{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);}
+  .wheel::-webkit-scrollbar{display:none;}
+  .w-pad{height:40px;}
+  .w-it{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:20px;color:var(--muted);opacity:.6;cursor:pointer;white-space:nowrap;overflow:visible;}
+  .w-it.on{color:var(--ink);opacity:1;font-size:24px;}
+  .wheel-band{position:absolute;left:10px;right:10px;top:40px;height:40px;border-top:2px solid #FFD54A;border-bottom:2px solid #FFD54A;border-radius:6px;pointer-events:none;}
+  .pmodal .send-bar{margin-top:8px;padding:8px 0 10px;}
+  .pmodal .send-bar .btn-wa{flex:1;}
+</style>
+
 </head>
 <body>
 
@@ -923,12 +966,48 @@
 
 <!-- Poster Modal -->
 <div class="overlay" id="posterOverlay" onclick="if(event.target===this)closePoster()">
-  <div class="modal">
+  <div class="modal pmodal">
     <div class="modal-head"><h2 id="posterTitle">حاضری پوسٹر</h2><button class="close" onclick="closePoster()">✕</button></div>
-    <div class="prev-wrap"><img class="poster-prev" id="posterImg" alt="پوسٹر"></div>
-    <div id="themeCtl">
-    <div class="theme-row" id="themeRow"></div>
-    <div class="theme-name" id="themeName"></div>
+    <div class="prev-wrap"><div id="pv"><img class="poster-prev" id="posterImg" alt="پوسٹر" onclick="pvTap(event)"><div id="selBox"></div></div></div>
+    <div id="edDock">
+      <div class="ed-bar">
+        <button class="ed-b" onclick="selStep(-1)" title="پچھلا لفظ">▶</button>
+        <div class="tg" id="edTarget">—</div>
+        <button class="ed-b" onclick="selStep(1)" title="اگلا لفظ">◀</button>
+      </div>
+      <div class="ed-bar">
+        <button class="ed-b sc" id="sc-w" onclick="selScope('w')">لفظ</button>
+        <button class="ed-b sc" id="sc-l" onclick="selScope('l')">لائن</button>
+        <button class="ed-b sc" id="sc-b" onclick="selScope('b')">ڈبہ</button>
+        <span style="flex:1"></span>
+        <button class="ed-b" onclick="pstUndo()" title="واپس">↶ واپس</button>
+        <button class="ed-b" onclick="pstResetSel()" title="اسے ڈیفالٹ کریں">⟲ ڈیفالٹ</button>
+      </div>
+      <div class="ed-tabs">
+        <button id="tb-gen" onclick="edTab('gen')"><b>⚙️</b>عام</button>
+        <button id="tb-font" onclick="edTab('font')"><b>🔤</b>فونٹ</button>
+        <button id="tb-size" onclick="edTab('size')"><b>🔠</b>سائز</button>
+        <button id="tb-color" onclick="edTab('color')"><b>🎨</b>رنگ</button>
+        <button id="tb-bg" onclick="edTab('bg')"><b>🧱</b>پس منظر</button>
+        <button id="tb-bd" onclick="edTab('bd')"><b>🔲</b>بارڈر</button>
+      </div>
+      <div class="ed-strip" id="edStrip">
+        <div id="pn-gen" style="display:none">
+          <div class="theme-row" id="themeRow"></div>
+          <div class="theme-name" id="themeName"></div>
+          <div class="field-label" style="text-align:center;font-size:13px">آئندہ حاضری کتنے دن بعد؟</div>
+          <div class="chip-row" id="gapRow" style="justify-content:center"></div>
+          <div class="next-adj">
+            <button type="button" onclick="shiftNext(-1)">− ایک دن</button>
+            <label class="next-show" title="تاریخ خود چنیں"><span id="nextShow"></span> 📅
+              <input type="date" id="nextPick" onchange="pickNextDate(this.value)"></label>
+            <button type="button" onclick="shiftNext(1)">+ ایک دن</button>
+          </div>
+          <div class="hint" id="chatHint" style="text-align:center;margin-top:6px;display:none">چیٹ کھلنے پر لکھنے والی جگہ کو دبا کر رکھیں ← <b>Paste / چسپاں</b> — پوسٹر لگ جائے گا، پھر بھیجیں</div>
+          <div class="ed-row" style="justify-content:center;margin-top:8px"><button class="ed-b" id="edResetAll" onclick="pstResetAll()">🗑 ساری ایڈیٹنگ ڈیفالٹ</button></div>
+        </div>
+        <div id="pn-dyn"></div>
+      </div>
     </div>
     <div id="msgCtl" style="display:none">
       <div class="ctl-label">🖼️ پس منظر</div><div class="theme-row sw" id="msgBgRow"></div>
@@ -938,23 +1017,10 @@
       <div class="ctl-label">🔠 لکھائی کا سائز</div>
       <div class="next-adj"><button type="button" onclick="msgScale(-0.1)">− چھوٹی</button><span class="next-show" id="msgSize">100%</span><button type="button" onclick="msgScale(0.1)">+ بڑی</button></div>
     </div>
-    <div id="hisaabCtl">
-    <div class="field-label" style="text-align:center">آئندہ حاضری کتنے دن بعد؟</div>
-    <div class="chip-row" id="gapRow" style="justify-content:center"></div>
-    <div class="next-adj">
-      <button type="button" onclick="shiftNext(-1)">− ایک دن</button>
-      <label class="next-show" title="تاریخ خود چنیں"><span id="nextShow"></span> 📅
-        <input type="date" id="nextPick" onchange="pickNextDate(this.value)"></label>
-      <button type="button" onclick="shiftNext(1)">+ ایک دن</button>
-    </div>
-    </div>
     <div class="modal-actions send-bar">
       <button class="btn-wa" id="waMainBtn" onclick="sendMain()">📤 پوسٹر واٹس ایپ پر بھیجیں</button>
-    </div>
-    <div class="hint" id="chatHint" style="text-align:center;margin-top:6px;display:none">چیٹ کھلنے پر لکھنے والی جگہ کو دبا کر رکھیں ← <b>Paste / چسپاں</b> — پوسٹر لگ جائے گا، پھر بھیجیں</div>
-    <div class="modal-actions" style="margin-top:8px">
-      <button class="btn-secondary" id="shareBtn2" onclick="sendPoster()" style="display:none">📤 شیئر</button>
-      <button class="btn-secondary" onclick="savePosterFile()">💾 تصویر محفوظ</button>
+      <button class="btn-secondary" id="shareBtn2" onclick="sendPoster()" style="display:none;flex:0 0 auto;padding:0 14px">↗️ شیئر</button>
+      <button class="btn-secondary" onclick="savePosterFile()" style="flex:0 0 auto;padding:0 14px">💾</button>
     </div>
   </div>
 </div>
@@ -1021,8 +1087,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#032";
-const UPDATE_NOTE='🆕 DDL#032: پوسٹر سے سابقہ حاضری کا ڈبہ ختم (صرف آج کی حاضری اور کل بقایہ)؛ واٹس ایپ بٹن پر پوسٹر پہلے کاپی ہو کر پھر چیٹ کھلتی ہے'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#034";
+const UPDATE_NOTE='🆕 DDL#034: پوسٹر ایڈیٹر — ہر لفظ/لائن/ڈبے کا فونٹ (ویل)، سائز، موٹائی، رنگ (ہلکا/گہرا)، پس منظر اور بارڈر؛ نئے فونٹ'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -2075,6 +2141,260 @@ let posterBlob=null, posterName='';
 let posterHighlight=null;
 /* آئندہ حاضری کی تاریخ میں ہاتھ سے آگے/پیچھے (صرف اسی پوسٹر کے لیے) */
 let posterShift=0;
+/* ===== (DDL#034) پوسٹر ایڈیٹر — ہر لفظ / لائن / ڈبے کا فونٹ، سائز، موٹائی، رنگ، پس منظر اور بارڈر؛ ہر تبدیلی فوراً پوسٹر پر ===== */
+const PFONTS=[
+  {id:'noori',name:'نوری نستعلیق',fam:'Noori'},
+  {id:'ksh',name:'نوری کشیدہ',fam:'NooriKasheeda'},
+  {id:'naskh',name:'نفیس نسخ',fam:'PF_naskh',file:'pf-naskh'},
+  {id:'akram',name:'اکرم',fam:'PF_akram',file:'pf-akram'},
+  {id:'thuluth',name:'ثلث',fam:'PF_thuluth',file:'pf-thuluth'},
+  {id:'gandhara',name:'گندھارا ثلث',fam:'PF_gandhara',file:'pf-gandhara'},
+  {id:'khush',name:'جمیل خوش خطی',fam:'PF_khush',file:'pf-khush'},
+  {id:'almas',name:'الماس',fam:'PF_almas',file:'pf-almas'},
+  {id:'fars',name:'الفارس',fam:'PF_fars',file:'pf-fars'},
+  {id:'qalam',name:'القلم',fam:'PF_qalam',file:'pf-qalam'},
+  {id:'ptb',name:'سادہ موٹا',fam:'PF_ptb',file:'pf-ptb'}
+];
+(function(){ let css=''; PFONTS.forEach(f=>{ if(f.file) css+="@font-face{font-family:'"+f.fam+"';src:url('fonts/"+f.file+".woff') format('woff');font-display:swap;}"; }); const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st); })();
+const PSW=['#FFFFFF','#FFF8E7','#FFE9A8','#FFC83D','#FF9F1C','#FF6B35','#E53935','#B71C1C','#F06292','#EC4899','#C2185B','#9C27B0','#7C3AED','#4527A0','#1D4ED8','#0B1A4F','#0288D1','#38BDF8','#00ACC1','#0EA5A5','#16A34A','#66BB6A','#A3E635','#7C4A21','#546E7A','#111827'];
+const PBORDERS=[['none','بغیر'],['solid','باریک'],['thick','موٹا'],['dash','ڈیش'],['dot','نقطے'],['double','دوہرا'],['dashdot','ڈیش نقطہ'],['frame','چوکھٹا'],['corners','کونے']];
+const BOXN={page:'پورا پوسٹر',head:'اوپر کا ڈبہ',today:'آج کی حاضری',total:'کل بقایہ',req:'آئندہ حاضری'};
+const PWT=[0,.03,.05,.075,.11];
+const PST_KEY='ddlm_poster_st3';
+let PST=(function(){ try{ const o=JSON.parse(localStorage.getItem(PST_KEY)); if(o&&o.l&&o.w&&o.b) return o; }catch(e){} return {l:{},w:{},b:{}}; })();
+let PUNDO=[], PSEL={line:null,idx:0,box:'req',scope:'b'}, PTAB='font', PHITS=[], PDEFW={};
+let _lk='',_lt=0;
+function pfam(id){ const f=PFONTS.find(x=>x.id===id); return f?f.fam:null; }
+function pbase(f){ const m=/^(bold\s+)?(\d+(?:\.\d+)?)px\s+(.*)$/.exec(f); return m?{b:!!m[1],s:parseFloat(m[2]),fam:m[3]}:{b:false,s:40,fam:F_UR}; }
+function pEnsureFonts(){
+  const ids={}; Object.values(PST.l).concat(Object.values(PST.w)).forEach(o=>{ if(o&&o.font) ids[o.font]=1; });
+  return Promise.all(Object.keys(ids).map(i=>{ const fm=pfam(i); return fm? document.fonts.load('40px "'+fm+'"','حساب').catch(()=>{}) : null; }));
+}
+function drawBorder(ctx,st,x,y,w,h,r,col,lw,dash){
+  ctx.save(); ctx.strokeStyle=col; ctx.lineJoin='round';
+  const rr=(i,wd,ds,cap)=>{ ctx.lineWidth=wd; ctx.setLineDash(ds||[]); ctx.lineCap=cap||'butt'; roundRect(ctx,x+i,y+i,w-2*i,h-2*i,Math.max(4,r-i)); ctx.stroke(); };
+  if(st==='solid') rr(0,lw||4);
+  else if(st==='thick') rr(6,12);
+  else if(st==='dash') rr(0,lw||5,dash||[18,12]);
+  else if(st==='dot') rr(0,8,[0.1,18],'round');
+  else if(st==='double'){ rr(0,4); rr(16,4); }
+  else if(st==='dashdot') rr(0,5,[30,10,6,10]);
+  else if(st==='frame'){ rr(0,10); rr(20,3,[12,10]); }
+  else if(st==='corners'){ ctx.lineWidth=10; ctx.lineCap='round'; const L=Math.min(90,w/3,h/3);
+    [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(a=>{ ctx.beginPath(); ctx.moveTo(a[0]+a[2]*L,a[1]); ctx.lineTo(a[0],a[1]); ctx.lineTo(a[0],a[1]+a[3]*L); ctx.stroke(); }); }
+  ctx.restore();
+}
+function pbox(ctx,id,x,y,w,h,r,d){
+  const S=PST.b[id]||{}, g=d.g||[d.fill,d.fill];
+  const c1=S.bg||g[0], c2=S.bg2||(S.bg?S.bg:g[1]);
+  const gr=ctx.createLinearGradient(0,y,0,y+h); gr.addColorStop(0,c1); gr.addColorStop(1,c2);
+  ctx.fillStyle=gr; roundRect(ctx,x,y,w,h,r); ctx.fill();
+  const user=!!S.bd, st=S.bd||d.bd;
+  if(st && st!=='none'){ const i=user? Math.max(d.bdi||0,14) : (d.bdi||0);
+    drawBorder(ctx,st,x+i,y+i,w-2*i,h-2*i,r-i,S.bdc||d.bdc||'#fff',user?0:d.lw,user?null:d.dash); }
+  PHITS.push({k:'b',id:id,r:[x,y,x+w,y+h]});
+}
+/* ایک لائن کے الفاظ — ہر لفظ کا اپنا فونٹ/سائز/موٹائی/رنگ/پس منظر؛ لائن کا مشترک؛ پھر لفظ کا اپنا */
+function prow(ctx,box,lid,parts,x,align,o){
+  o=o||{}; const L=PST.l[lid]||{}, gap=o.gap||10;
+  let userSc=false;
+  const info=parts.map((pt,i)=>{
+    const Wd=PST.w[lid+':'+i]||{}, b=pbase(pt.f), num=b.fam.indexOf('Segoe')>=0;
+    const fid=Wd.font||(num?null:L.font), fm=fid&&pfam(fid);
+    const sc=(Wd.sc||1)*(L.sc||1); if(Wd.sc||L.sc) userSc=true;
+    const wt=Wd.wt!=null?Wd.wt:(L.wt!=null?L.wt:(pt.wt!=null?pt.wt:(o.wt||0)));
+    return {pt:pt,i:i,b:b,fam:fm?('"'+fm+'",Noori,serif'):b.fam,sc:sc,wt:wt,col:Wd.color||L.color||pt.c,bg:Wd.bg,size:b.s*sc};
+  });
+  const mk=k=>{ info.forEach(n=>{ n.fs=Math.round(n.size*k); ctx.font=(n.b.b?'bold ':'')+n.fs+'px '+n.fam; n.w=ctx.measureText(n.pt.t).width; }); return info.reduce((s,n)=>s+n.w,0)+gap*(info.length-1); };
+  let k=1, total=mk(1);
+  if(o.fit && !userSc){ while(total>o.fit && k>0.5){ k-=0.04; total=mk(k); } }
+  const right= align==='right'? x : align==='left'? x+total : x+total/2, left=right-total;
+  const yy=parts[0].y, mf=Math.max.apply(null,info.map(n=>n.fs));
+  const top=yy-mf*.95, bot=yy+mf*.38;
+  const lbg= L.bg!==undefined? L.bg : o.plate;
+  ctx.save();
+  if(lbg && lbg!=='none'){ const px=o.px||18, py=o.py||8; ctx.fillStyle=lbg; roundRect(ctx,left-px,top-py,total+2*px,bot-top+2*py,Math.min(40,(bot-top+2*py)/2)); ctx.fill(); }
+  let r=right;
+  info.forEach(n=>{ n.R=r; if(n.bg && n.bg!=='none'){ ctx.fillStyle=n.bg; const fh=n.fs*1.33+16; roundRect(ctx,r-n.w-10,yy-n.fs*.95-8,n.w+20,fh,Math.min(30,fh/2)); ctx.fill(); } r-=n.w+gap; });
+  if(o.shadow){ ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=10; ctx.shadowOffsetY=4; }
+  ctx.textAlign='right'; ctx.lineJoin='round';
+  info.forEach(n=>{
+    ctx.font=(n.b.b?'bold ':'')+n.fs+'px '+n.fam; ctx.fillStyle=n.col;
+    const sw=n.fs*PWT[Math.max(0,Math.min(4,n.wt))];
+    if(sw>0){ ctx.strokeStyle=n.col; ctx.lineWidth=sw; ctx.strokeText(n.pt.t,n.R,yy); }
+    ctx.fillText(n.pt.t,n.R,yy);
+    PHITS.push({k:'w',line:lid,idx:n.i,box:box,t:n.pt.t,r:[n.R-n.w,yy-n.fs*.95,n.R,yy+n.fs*.38]});
+  });
+  ctx.restore();
+  PHITS.push({k:'l',line:lid,box:box,r:[left,top,right,bot]});
+  PDEFW[lid]=parts[0].wt!=null?parts[0].wt:(o.wt||0);
+}
+/* ---- حالت اور محفوظ ---- */
+function pstSave(){ lsSet(PST_KEY,JSON.stringify(PST)); }
+function pstPush(key){ const now=Date.now(); if(key===_lk && now-_lt<900){ _lt=now; return; } _lk=key; _lt=now; PUNDO.push(JSON.stringify(PST)); if(PUNDO.length>40) PUNDO.shift(); }
+function pcur(create){
+  if(PSEL.scope==='w'&&PSEL.line){ const k=PSEL.line+':'+PSEL.idx; return create? (PST.w[k]=PST.w[k]||{}) : (PST.w[k]||{}); }
+  if(PSEL.scope==='l'&&PSEL.line){ return create? (PST.l[PSEL.line]=PST.l[PSEL.line]||{}) : (PST.l[PSEL.line]||{}); }
+  return create? (PST.b[PSEL.box]=PST.b[PSEL.box]||{}) : (PST.b[PSEL.box]||{});
+}
+function pstGet(key){ const v=pcur(false)[key]; return v==null?null:v; }
+function pstSetKV(kv,keepStrip){
+  pstPush(PSEL.scope+PSEL.line+PSEL.idx+PSEL.box+Object.keys(kv).join(','));
+  const o=pcur(true), keys=Object.keys(kv);
+  keys.forEach(k=>{ if(kv[k]==null) delete o[k]; else o[k]=kv[k]; });
+  if(PSEL.scope==='l'){ Object.keys(PST.w).forEach(w=>{ if(w.indexOf(PSEL.line+':')===0){ keys.forEach(k=>delete PST.w[w][k]); if(!Object.keys(PST.w[w]).length) delete PST.w[w]; } }); }
+  pstSave(); refreshPoster().then(()=>edRender(!keepStrip));
+}
+function pstSet(key,val,keepStrip){ const kv={}; kv[key]=val; pstSetKV(kv,keepStrip); }
+function pstUndo(){ if(!PUNDO.length){ toast('واپس کرنے کو کچھ نہیں'); return; } PST=JSON.parse(PUNDO.pop()); _lk=''; pstSave(); refreshPoster().then(()=>edRender(true)); }
+function pstResetSel(){ pstPush('reset'+Math.random()); const sc=PSEL.scope;
+  if(sc==='w') delete PST.w[PSEL.line+':'+PSEL.idx];
+  else if(sc==='l'){ delete PST.l[PSEL.line]; Object.keys(PST.w).forEach(k=>{ if(k.indexOf(PSEL.line+':')===0) delete PST.w[k]; }); }
+  else delete PST.b[PSEL.box];
+  pstSave(); refreshPoster().then(()=>edRender(true)); }
+let _rt=0;
+function pstResetAll(){ const b=document.getElementById('edResetAll');
+  if(!_rt){ b.textContent='پکا؟ دوبارہ دبائیں'; _rt=setTimeout(()=>{ _rt=0; b.textContent='🗑 ساری ایڈیٹنگ ڈیفالٹ'; },3000); return; }
+  clearTimeout(_rt); _rt=0; b.textContent='🗑 ساری ایڈیٹنگ ڈیفالٹ';
+  pstPush('all'+Math.random()); PST={l:{},w:{},b:{}}; pstSave(); refreshPoster().then(()=>edRender(true)); }
+/* ---- منتخب کرنا ---- */
+function pWords(){ return PHITS.filter(h=>h.k==='w'); }
+function pFind(line,idx){ return PHITS.find(h=>h.k==='w'&&h.line===line&&h.idx===idx); }
+function selWord(line,idx){ const h=pFind(line,idx); if(!h) return; PSEL={line:line,idx:idx,box:h.box,scope:'w'}; edRender(true); }
+function selStep(d){
+  const ws=pWords(); if(!ws.length) return;
+  let i=ws.findIndex(h=>h.line===PSEL.line&&h.idx===PSEL.idx);
+  i = i<0? (d>0?0:ws.length-1) : (i+d+ws.length)%ws.length;
+  PSEL={line:ws[i].line,idx:ws[i].idx,box:ws[i].box,scope:'w'}; if(PTAB==='bd') PTAB='font'; edRender(true);
+}
+function selScope(s){
+  if(s!=='b' && !PSEL.line){ toast('پہلے پوسٹر پر کسی لفظ کو ٹچ کریں'); return; }
+  PSEL.scope=s; if(s==='b' && (PTAB==='font'||PTAB==='size'||PTAB==='color')) PTAB='bg'; edRender(true);
+}
+function imgMap(e){
+  const im=document.getElementById('posterImg'), r=im.getBoundingClientRect(); if(!r.width) return null;
+  const s=Math.min(r.width/1080,r.height/1920), ox=(r.width-1080*s)/2, oy=(r.height-1920*s)/2;
+  return {r:r,s:s,ox:ox,oy:oy,px:e?(e.clientX-r.left-ox)/s:0,py:e?(e.clientY-r.top-oy)/s:0};
+}
+function pvTap(e){
+  if(posterMsg) return; const m=imgMap(e); if(!m) return;
+  const tol=26; let best=null, ba=1e15;
+  pWords().forEach(h=>{ const r=h.r; if(m.px>=r[0]-tol&&m.px<=r[2]+tol&&m.py>=r[1]-tol&&m.py<=r[3]+tol){
+    const inside=m.px>=r[0]&&m.px<=r[2]&&m.py>=r[1]&&m.py<=r[3], a=(r[2]-r[0])*(r[3]-r[1])*(inside?1:60); if(a<ba){ ba=a; best=h; } } });
+  if(best){ PSEL={line:best.line,idx:best.idx,box:best.box,scope:'w'}; if(PTAB==='bd') PTAB='font'; }
+  else { let bb=null, a2=1e15; PHITS.forEach(h=>{ if(h.k==='b'&&m.px>=h.r[0]&&m.px<=h.r[2]&&m.py>=h.r[1]&&m.py<=h.r[3]){ const a=(h.r[2]-h.r[0])*(h.r[3]-h.r[1]); if(a<a2){ a2=a; bb=h; } } });
+    if(!bb) return; PSEL={line:null,idx:0,box:bb.id,scope:'b'}; if(PTAB==='font'||PTAB==='size'||PTAB==='color') PTAB='bg'; }
+  edRender(true);
+}
+function lineText(l){ return pWords().filter(h=>h.line===l).map(h=>h.t).join(' '); }
+function edPos(){
+  const sb=document.getElementById('selBox'), m=imgMap(); if(!sb||!m||posterMsg){ if(sb) sb.style.display='none'; return; }
+  let r=null;
+  if(PSEL.scope==='w'){ const h=pFind(PSEL.line,PSEL.idx); r=h&&h.r; }
+  else if(PSEL.scope==='l'){ const h=PHITS.find(x=>x.k==='l'&&x.line===PSEL.line); r=h&&h.r; }
+  else { const h=PHITS.find(x=>x.k==='b'&&x.id===PSEL.box); r=h&&h.r; }
+  if(!r){ sb.style.display='none'; return; }
+  const im=document.getElementById('posterImg'), p=6;
+  sb.style.display='block'; sb.style.left=(im.offsetLeft+m.ox+r[0]*m.s-p)+'px'; sb.style.top=(im.offsetTop+m.oy+r[1]*m.s-p)+'px';
+  sb.style.width=((r[2]-r[0])*m.s+2*p)+'px'; sb.style.height=((r[3]-r[1])*m.s+2*p)+'px';
+}
+/* ---- ایڈیٹر کا ڈھانچہ ---- */
+function edTab(t){
+  if(t==='bd') PSEL.scope='b';
+  if((t==='font'||t==='size'||t==='color') && PSEL.scope==='b' && PSEL.line) PSEL.scope='w';
+  PTAB=t; edRender(true);
+}
+function edSet(k,v){ pstSet(k,v); }
+function edSz(d){ const c=Math.round((pstGet('sc')||1)*100)/100; pstSet('sc',Math.max(.3,Math.min(4,Math.round((c+d)*100)/100))); }
+function edSzSlide(v){ const e=document.getElementById('szVal'); if(e) e.textContent=v+'%'; pstSet('sc',v/100,true); }
+function edWt(d){ const c=pstGet('wt'); const base=c==null? (PDEFW[PSEL.line]||0) : c; pstSet('wt',Math.max(0,Math.min(4,base+d))); }
+function edHint(m){ return '<div class="ed-hint">'+m+'</div>'; }
+/* رنگ: بنیادی رنگ + ہلکا/گہرا درجہ (−۶ سے +۶)؛ پوسٹر میں تیار شدہ رنگ جاتا ہے */
+function pmix(hex,L){
+  const m=/^#([0-9a-f]{6})$/i.exec(hex||''); if(!m||!L) return hex;
+  const n=parseInt(m[1],16), t=Math.abs(L)*0.11, tg=L>0?0:255;
+  const f=v=>Math.round(v+(tg-v)*t), r=f(n>>16&255), g=f(n>>8&255), b=f(n&255);
+  return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
+}
+function edColor(key,base,keep){ const kv={}; if(base==null){ kv[key]=null; kv[key+'_b']=null; kv[key+'_l']=null; } else if(base==='none'){ kv[key]='none'; kv[key+'_b']=null; kv[key+'_l']=null; } else { kv[key]=base; kv[key+'_b']=base; kv[key+'_l']=0; } pstSetKV(kv,keep); if(keep&&base&&base!=='none'){ const e=document.getElementById('shadeBox'); if(e) e.innerHTML=edMeter(base,0,base); } }
+function edShade(key,d){ const o=pcur(false), base=o[key+'_b']; if(!base){ toast('پہلے اوپر سے رنگ چنیں'); return; }
+  const L=Math.max(-6,Math.min(6,(o[key+'_l']||0)+d)), kv={}; kv[key]=pmix(base,L); kv[key+'_l']=L; pstSetKV(kv,true); const e=document.getElementById('shadeBox'); if(e) e.innerHTML=edMeter(base,L,kv[key]); }
+function edMeter(base,L,cur){
+  let h='<span class="ed-dot" style="background:'+cur+'"></span><span class="ed-meter">';
+  for(let i=-6;i<=6;i++) h+='<i class="'+(i===L?'on':'')+'" style="background:'+pmix(base,i)+'"></i>';
+  return h+'</span>';
+}
+function edSwatches(key,withNone){
+  const o=pcur(false), cur=o[key], base=o[key+'_b'], L=o[key+'_l']||0; let h='<div class="ed-row">';
+  h+='<button class="ed-chip'+(cur==null?' on':'')+'" onclick="edColor(\''+key+'\',null)">ڈیفالٹ</button>';
+  if(withNone) h+='<button class="ed-chip'+(cur==='none'?' on':'')+'" onclick="edColor(\''+key+'\',\'none\')">بغیر</button>';
+  PSW.forEach(c=>{ h+='<button class="sw'+(base===c?' on':'')+'" style="background:'+c+'" onclick="edColor(\''+key+'\',\''+c+'\')"></button>'; });
+  h+='<input type="color" class="ed-cp" value="'+(/^#[0-9a-fA-F]{6}$/.test(base||'')?base:'#ffffff')+'" oninput="edColor(\''+key+'\',this.value,true)" title="اپنی مرضی کا رنگ">';
+  h+='</div>';
+  /* ہلکا / گہرا */
+  h+='<div class="ed-row ed-shade"><span class="ed-lab">ہلکا</span><button class="ed-b" onclick="edShade(\''+key+'\',-1)">−</button>'
+    +'<span id="shadeBox" class="ed-sb">'+(base?edMeter(base,L,cur):'<span class="ed-lab">پہلے رنگ چنیں</span>')+'</span>'
+    +'<button class="ed-b" onclick="edShade(\''+key+'\',1)">+</button><span class="ed-lab">گہرا</span></div>';
+  return h;
+}
+/* فونٹ کا ویل — گھمائیں تو فونٹ فوراً بدلے */
+let _wprog=0,_wlast=-2;
+function fontWheelHTML(){
+  const cur=pstGet('font'); let idx=cur?PFONTS.findIndex(f=>f.id===cur)+1:0; if(idx<0) idx=0; _wlast=idx;
+  let h='<div class="wheel-wrap"><div class="wheel" id="fontWheel" onscroll="wheelScroll()"><div class="w-pad"></div>';
+  h+='<div class="w-it'+(idx===0?' on':'')+'" onclick="wheelGo(0)">ڈیفالٹ</div>';
+  PFONTS.forEach((f,i)=>{ h+='<div class="w-it'+(idx===i+1?' on':'')+'" style="font-family:\''+f.fam+'\',Noori,serif" onclick="wheelGo('+(i+1)+')">'+f.name+'</div>'; });
+  return h+'<div class="w-pad"></div></div><div class="wheel-band"></div></div>';
+}
+function wheelInit(){ const w=document.getElementById('fontWheel'); if(!w) return; _wprog=1; w.scrollTop=_wlast*40; setTimeout(()=>{ _wprog=0; },250); }
+function wheelGo(i){ const w=document.getElementById('fontWheel'); if(w) w.scrollTo({top:i*40,behavior:'smooth'}); }
+function wheelScroll(){
+  if(_wprog) return; const w=document.getElementById('fontWheel'); if(!w) return;
+  const i=Math.max(0,Math.min(PFONTS.length,Math.round(w.scrollTop/40)));
+  w.querySelectorAll('.w-it').forEach((e,k)=>e.classList.toggle('on',k===i));
+  if(i!==_wlast){ _wlast=i; pstSet('font',i===0?null:PFONTS[i-1].id,true); }
+}
+let PBGK='bg';
+function edBgKey(k){ PBGK=k; edStrip(); }
+function edStrip(){
+  const g=document.getElementById('pn-gen'), d=document.getElementById('pn-dyn');
+  if(PTAB==='gen'){ g.style.display=''; d.style.display='none'; return; }
+  g.style.display='none'; d.style.display='';
+  const sc=PSEL.scope, textOK=(sc!=='b'&&PSEL.line); let h='', after=null;
+  if(PTAB==='font'){
+    if(!textOK) h=edHint('فونٹ بدلنے کے لیے پوسٹر پر کسی لفظ کو ٹچ کریں'); else { h=fontWheelHTML(); after=wheelInit; }
+  } else if(PTAB==='size'){
+    if(!textOK) h=edHint('سائز بدلنے کے لیے پوسٹر پر کسی لفظ کو ٹچ کریں');
+    else { const c=pstGet('sc')||1, w=pstGet('wt'), wd=(w==null?(PDEFW[PSEL.line]||0):w);
+      h='<div class="ed-row"><span class="ed-lab">سائز</span><button class="ed-b" onclick="edSz(-.1)">−</button><span class="ed-val" id="szVal">'+Math.round(c*100)+'%</span><button class="ed-b" onclick="edSz(.1)">+</button>'
+       +'<input type="range" min="30" max="400" step="5" value="'+Math.round(c*100)+'" oninput="edSzSlide(this.value)" class="ed-rg"><button class="ed-chip" onclick="edSet(\'sc\',null)">ڈیفالٹ</button></div>'
+       +'<div class="ed-row" style="margin-top:8px"><span class="ed-lab">موٹائی</span><button class="ed-b" onclick="edWt(-1)">−</button><span class="ed-val">'+wd+' / ۴</span><button class="ed-b" onclick="edWt(1)">+</button><button class="ed-chip" onclick="edSet(\'wt\',null)">ڈیفالٹ</button></div>'; }
+  } else if(PTAB==='color'){
+    if(!textOK) h=edHint('رنگ بدلنے کے لیے پوسٹر پر کسی لفظ کو ٹچ کریں'); else h='<div class="ed-lab" style="margin-bottom:2px">لکھائی کا رنگ</div>'+edSwatches('color',false);
+  } else if(PTAB==='bg'){
+    if(sc==='b') h='<div class="ed-row" style="margin-bottom:3px"><span class="ed-lab">ڈبے کا</span><button class="ed-chip'+(PBGK==='bg'?' on':'')+'" onclick="edBgKey(\'bg\')">رنگ ۱</button><button class="ed-chip'+(PBGK==='bg2'?' on':'')+'" onclick="edBgKey(\'bg2\')">رنگ ۲ (ملا کر)</button></div>'+edSwatches(PBGK,false);
+    else h='<div class="ed-lab" style="margin-bottom:2px">'+(sc==='w'?'اس لفظ':'اس لائن')+' کے پیچھے کا رنگ</div>'+edSwatches('bg',true);
+  } else if(PTAB==='bd'){
+    const cur=pstGet('bd'); h='<div class="ed-row">'+PBORDERS.map(b=>'<button class="ed-chip'+(cur===b[0]?' on':'')+'" onclick="edSet(\'bd\',\''+b[0]+'\')">'+b[1]+'</button>').join('')+'<button class="ed-chip'+(cur==null?' on':'')+'" onclick="edSet(\'bd\',null)">ڈیفالٹ</button></div>'
+      +'<div class="ed-lab" style="margin:4px 0 2px">بارڈر کا رنگ</div>'+edSwatches('bdc',false);
+  }
+  const sl=Array.prototype.map.call(d.querySelectorAll('.ed-row'),e=>e.scrollLeft), st=document.getElementById('edStrip').scrollTop;
+  d.innerHTML=h; if(after) after();
+  Array.prototype.forEach.call(d.querySelectorAll('.ed-row'),(e,i)=>{ if(sl[i]) e.scrollLeft=sl[i]; }); document.getElementById('edStrip').scrollTop=st;
+}
+function edRender(full){
+  const dock=document.getElementById('edDock'); if(!dock||posterMsg) return;
+  const sc=PSEL.scope; let txt;
+  if(sc==='b') txt='🟦 ڈبہ: '+(BOXN[PSEL.box]||'');
+  else if(sc==='l') txt='📏 لائن: '+lineText(PSEL.line);
+  else { const h=pFind(PSEL.line,PSEL.idx); txt='🔤 لفظ: '+(h?h.t:''); }
+  document.getElementById('edTarget').textContent=txt;
+  ['w','l','b'].forEach(s=>document.getElementById('sc-'+s).classList.toggle('on',sc===s));
+  ['gen','font','size','color','bg','bd'].forEach(t=>document.getElementById('tb-'+t).classList.toggle('on',PTAB===t));
+  if(full!==false) edStrip();
+  edPos();
+}
+
 
 function posterTheme(){
   const id=localStorage.getItem('ddlm_poster_theme');
@@ -2155,6 +2475,7 @@ function entryDetail(e,p){
 
 async function buildPoster(){
   await posterFontsReady();
+  await pEnsureFonts();
   const c=drawPoster();
   return await new Promise(res=>c.toBlob(b=>res(b),'image/png'));
 }
@@ -2394,42 +2715,34 @@ function drawPoster(){
   const W=1080, H=1920, M=48, cw=W-2*M, xR=W-M-40, xL=M+40;
   const c=document.createElement('canvas'); c.width=W; c.height=H;
   const ctx=c.getContext('2d'); ctx.direction='rtl'; ctx.textBaseline='alphabetic';
+  PHITS=[];
 
-  const bgG=ctx.createLinearGradient(0,0,W,H); bgG.addColorStop(0,T.bg); bgG.addColorStop(1,T.bg2);
-  ctx.fillStyle=bgG; ctx.fillRect(0,0,W,H);
-  ctx.globalAlpha=.13; ctx.fillStyle='#fff';
-  ctx.beginPath(); ctx.arc(W-40,H-260,230,0,7); ctx.fill();
-  ctx.beginPath(); ctx.arc(60,H*0.42,160,0,7); ctx.fill();
-  ctx.globalAlpha=1;
+  /* پورا پس منظر */
+  { const S=PST.b.page||{}, c1=S.bg||T.bg, c2=S.bg2||(S.bg?S.bg:T.bg2);
+    const bgG=ctx.createLinearGradient(0,0,W,H); bgG.addColorStop(0,c1); bgG.addColorStop(1,c2);
+    ctx.fillStyle=bgG; ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=.13; ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(W-40,H-260,230,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(60,H*0.42,160,0,7); ctx.fill();
+    ctx.globalAlpha=1;
+    if(S.bd && S.bd!=='none') drawBorder(ctx,S.bd,22,22,W-44,H-44,40,S.bdc||'#fff');
+    PHITS.push({k:'b',id:'page',r:[0,0,W,H]}); }
 
   function card(y,h,fill,stroke){
     ctx.fillStyle=fill; roundRect(ctx,M,y,cw,h,34); ctx.fill();
     if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=3; roundRect(ctx,M,y,cw,h,34); ctx.stroke(); }
   }
-  function pill(y,txt,fill){
-    ctx.font=ur(34); const w=ctx.measureText(txt).width+56;
-    ctx.fillStyle=fill; roundRect(ctx,W-M-24-w,y,w,62,31); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(txt,W-M-24-w/2,y+44);
-  }
-  function dateLine(dt,y,col){
-    const i=dateInfo(dt);
-    drawParts(ctx,[{t:String(i.d),f:nm(40,true),c:col,y},{t:i.m,f:ur(38),c:col,y},{t:String(i.y),f:nm(36),c:col,y},{t:'، بروز '+i.dow,f:ur(38),c:col,y}],xR,'right');
-  }
-  function colorParts(parts,col,y){ return parts.map(pt=>({...pt,c:col,y})); }
+  const col=(parts,cl,y)=>parts.map(pt=>({...pt,c:cl,y:y}));
 
-  // سرخی
+  // اوپر کا ڈبہ
   let y=46;
-  const hg=ctx.createLinearGradient(0,y,0,y+320); hg.addColorStop(0,T.h1); hg.addColorStop(1,T.h2);
-  ctx.fillStyle=hg; roundRect(ctx,M,y,cw,320,40); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=3; roundRect(ctx,M+14,y+14,cw-28,292,30); ctx.stroke();
-  ctx.textAlign='center'; ctx.fillStyle='#fff';
-  ctx.font=ur(38); ctx.fillText('دودھ کا حساب', W/2, y+82);
-  fitFont(ctx,p?p.name:'کھاتہ',100,F_KSH,cw-80); ctx.fillText(p?p.name:'کھاتہ', W/2, y+212);
-  const ai=dateInfo(parseDk(D.anchor));
-  drawParts(ctx,[{t:'تاریخ:',f:ur(34),c:'#fff',y:y+282},{t:String(ai.d),f:nm(34,true),c:'#fff',y:y+282},{t:ai.m,f:ur(34),c:'#fff',y:y+282},{t:String(ai.y),f:nm(32),c:'#fff',y:y+282}],W/2,'center');
+  pbox(ctx,'head',M,y,cw,320,40,{g:[T.h1,T.h2],bd:'solid',bdc:'rgba(255,255,255,.35)',bdi:14,lw:3});
+  prow(ctx,'head','hl',[{t:'دودھ کا حساب',f:ur(38),c:'#fff',y:y+82}],W/2,'center');
+  { const nmT=p?p.name:'کھاتہ', sz=fitFont(ctx,nmT,100,F_KSH,cw-80);
+    prow(ctx,'head','hn',[{t:nmT,f:sz+'px '+F_KSH,c:'#fff',y:y+212}],W/2,'center'); }
+  { const ai=dateInfo(parseDk(D.anchor)), yy=y+282;
+    prow(ctx,'head','hd',[{t:'تاریخ:',f:ur(34),c:'#fff',y:yy},{t:String(ai.d),f:nm(34,true),c:'#fff',y:yy},{t:ai.m,f:ur(34),c:'#fff',y:yy},{t:String(ai.y),f:nm(32),c:'#fff',y:yy}],W/2,'center'); }
   y+=320+30;
-
-  // (DDL#032) سابقہ حاضری / سابقہ بقایہ کا ڈبہ ختم — صرف آج کی حاضری اور نیچے کل بقایہ
 
   // درمیان میں وصولی
   if(D.paid){
@@ -2441,47 +2754,40 @@ function drawPoster(){
 
   // آج کی حاضری
   if(D.todayEv){
-    const ph=250; card(y,ph,T.card,T.acc);
-    pill(y+22,'آج کی حاضری',T.acc);
-    dateLine(parseDk(D.todayEv.date),y+148,T.ink);
-    drawParts(ctx,colorParts(entryDetail(D.todayEv.e,p),T.ink,y+218),xR,'right');
+    const ph=250; pbox(ctx,'today',M,y,cw,ph,34,{fill:T.card,bd:'solid',bdc:T.acc,bdi:0,lw:3});
+    prow(ctx,'today','tp',[{t:'آج کی حاضری',f:ur(34),c:'#fff',y:y+66}],W-M-24-28,'right',{plate:T.acc,px:28,py:8});
+    const i=dateInfo(parseDk(D.todayEv.date)), yd=y+148;
+    prow(ctx,'today','td',[{t:String(i.d),f:nm(40,true),c:T.ink,y:yd},{t:i.m,f:ur(38),c:T.ink,y:yd},{t:String(i.y),f:nm(36),c:T.ink,y:yd},{t:'، بروز '+i.dow,f:ur(38),c:T.ink,y:yd}],xR,'right');
+    prow(ctx,'today','tx',col(entryDetail(D.todayEv.e,p),T.ink,y+218),xR,'right');
     y+=ph+24;
   }
 
   // کل بقایہ
   { const ph=210;
-    const tg=ctx.createLinearGradient(0,y,0,y+ph); tg.addColorStop(0,T.h1); tg.addColorStop(1,T.h2);
-    ctx.fillStyle=tg; roundRect(ctx,M,y,cw,ph,34); ctx.fill();
+    pbox(ctx,'total',M,y,cw,ph,34,{g:[T.h1,T.h2]});
     const f=[{t:fmt(D.prevBal),f:nm(34),c:'rgba(255,255,255,.9)'}];
     if(D.paid) f.push({t:'−',f:nm(34),c:'#fff'},{t:fmt(D.paid),f:nm(34),c:'rgba(255,255,255,.9)'});
     if(D.todayAmt) f.push({t:'+',f:nm(34),c:'#fff'},{t:fmt(D.todayAmt),f:nm(34),c:'rgba(255,255,255,.9)'});
     f.forEach(pt=>pt.y=y+60);
-    ctx.save(); ctx.direction='ltr';
-    ctx.font=nm(34); let tx=xL; ctx.textAlign='left';
-    f.forEach(pt=>{ ctx.font=pt.f; ctx.fillStyle=pt.c; ctx.fillText(pt.t,tx,pt.y); tx+=ctx.measureText(pt.t).width+12; });
-    ctx.restore();
-    ctx.textAlign='right'; ctx.fillStyle='#fff'; ctx.font='64px '+F_KSH; ctx.fillText('کل بقایہ',xR,y+160);
-    drawParts(ctx,[{t:fmt(D.total),f:nm(78,true),c:'#fff',y:y+168},{t:'روپے',f:ur(38),c:'#fff',y:y+168}],xL,'left');
+    prow(ctx,'total','tf',f.slice().reverse(),xL,'left',{gap:12});
+    prow(ctx,'total','tl',[{t:'کل بقایہ',f:'64px '+F_KSH,c:'#fff',y:y+160}],xR,'right');
+    prow(ctx,'total','ta',[{t:fmt(D.total),f:nm(78,true),c:'#fff',y:y+168},{t:'روپے',f:ur(38),c:'#fff',y:y+168}],xL,'left');
     y+=ph+30;
   }
 
-  // آئندہ حاضری کی درخواست — بڑا اور واضح
+  // آئندہ حاضری کی درخواست — بڑا اور موٹا
   { const ph=Math.max(420,H-110-y);
-    const rg=ctx.createLinearGradient(0,y,0,y+ph); rg.addColorStop(0,T.req[0]); rg.addColorStop(1,T.req[1]);
-    ctx.fillStyle=rg; roundRect(ctx,M,y,cw,ph,40); ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=4; ctx.setLineDash([16,12]);
-    roundRect(ctx,M+18,y+18,cw-36,ph-36,30); ctx.stroke(); ctx.setLineDash([]);
-    const ni=dateInfo(D.next), cy=y+ph/2;
-    ctx.textAlign='center'; ctx.fillStyle='#fff';
-    ctx.font='60px '+F_KSH; ctx.fillText('آئندہ حاضری کی درخواست', W/2, cy-120);
-    ctx.font=ur(80); ctx.fillText('بروز '+ni.dow, W/2, cy-14);
-    drawParts(ctx,[{t:String(ni.d),f:nm(84,true),c:'#fff',y:cy+90},{t:ni.m,f:ur(70),c:'#fff',y:cy+90},{t:String(ni.y),f:nm(56,true),c:'#fff',y:cy+90}],W/2,'center');
-    drawParts(ctx,[{t:'براہِ کرم اس دن دودھ دینے کے لیے تشریف لائیں',f:ur(36),c:'rgba(255,255,255,.95)',y:cy+158}],W/2,'center');
+    pbox(ctx,'req',M,y,cw,ph,40,{g:T.req,bd:'dash',bdc:'rgba(255,255,255,.55)',bdi:18,lw:4,dash:[16,12]});
+    const ni=dateInfo(D.next), kv=Math.min(1,(ph-90)/640), R=v=>Math.round(v*kv);
+    const top=y+(ph-640*kv)/2, o={shadow:1,gap:22,fit:cw-110};
+    prow(ctx,'req','rt',[{t:'آئندہ حاضری کی درخواست',f:R(72)+'px '+F_KSH,c:'#fff',y:top+R(60),wt:2}],W/2,'center',o);
+    prow(ctx,'req','rd',[{t:'بروز',f:R(84)+'px '+F_UR,c:'#fff',y:top+R(250),wt:2},{t:ni.dow,f:R(170)+'px '+F_UR,c:'#fff',y:top+R(250),wt:2}],W/2,'center',o);
+    prow(ctx,'req','rdt',[{t:String(ni.d),f:'bold '+R(230)+'px '+F_NUM,c:'#fff',y:top+R(500),wt:2},{t:ni.m,f:R(160)+'px '+F_UR,c:'#fff',y:top+R(500),wt:2},{t:String(ni.y),f:'bold '+R(120)+'px '+F_NUM,c:'#fff',y:top+R(500),wt:2}],W/2,'center',o);
+    prow(ctx,'req','rf',[{t:'براہِ کرم اس دن دودھ دینے کے لیے تشریف لائیں',f:R(46)+'px '+F_UR,c:'#fff',y:top+R(600),wt:1}],W/2,'center',o);
     y+=ph;
   }
 
-  ctx.textAlign='center';
-  drawParts(ctx,[{t:'کھاتہ بک',f:ur(30),c:'rgba(255,255,255,.85)',y:H-44}],W/2,'center');
+  prow(ctx,'page','ft',[{t:'کھاتہ بک',f:ur(30),c:'rgba(255,255,255,.85)',y:H-44}],W/2,'center');
 
   posterName='khata-'+(p?p.name.replace(/\s+/g,'_'):'record')+'-'+D.anchor+'.png';
   return c;
@@ -2527,17 +2833,22 @@ async function pickTheme(id){
   renderThemeRow();
   await refreshPoster();
 }
-async function refreshPoster(){
-  posterBlob=await buildPoster();
-  const img=document.getElementById('posterImg');
-  if(img._url) URL.revokeObjectURL(img._url);
-  img._url=URL.createObjectURL(posterBlob); img.src=img._url;
+let _rp=null,_rpAgain=false;
+function refreshPoster(){
+  if(_rp){ _rpAgain=true; return _rp; }
+  _rp=(async()=>{ try{ do{ _rpAgain=false;
+      const b=await buildPoster(); posterBlob=b;
+      const img=document.getElementById('posterImg');
+      if(img._url) URL.revokeObjectURL(img._url);
+      img._url=URL.createObjectURL(b); img.src=img._url;
+    }while(_rpAgain); } finally{ _rp=null; } })();
+  return _rp;
 }
 
 async function openPoster(autoSend,msg){
   posterMsg=msg||null;
-  document.getElementById('hisaabCtl').style.display = posterMsg ? 'none' : '';
-  document.getElementById('themeCtl').style.display = posterMsg ? 'none' : '';
+  document.getElementById('edDock').style.display = posterMsg ? 'none' : '';
+  document.getElementById('posterImg').onload=edPos;
   document.getElementById('msgCtl').style.display = posterMsg ? '' : 'none';
   renderMsgCtl();
   document.getElementById('posterTitle').textContent = posterMsg==='come' ? 'آج تشریف لائیں' : posterMsg==='no' ? 'آج نہ آئیں' : posterMsg==='pay' ? 'ادائیگی کی اطلاع' : 'حاضری پوسٹر';
@@ -2554,6 +2865,7 @@ async function openPoster(autoSend,msg){
   // پوسٹر پہلے یہیں دکھے؛ رنگ/لکھائی بدل کر نیچے والے بٹن سے بھیجیں (خود سے واٹس ایپ نہیں کھلتا)
   openBox('posterOverlay');
   await refreshPoster();
+  if(!posterMsg){ if(PSEL.line && pFind(PSEL.line,PSEL.idx)) edRender(true); else selWord('rd',1); }
 }
 
 /* ---- محفوظ نمبر کی اپنی چیٹ میں پوسٹر ----
@@ -2573,24 +2885,29 @@ function dataUrlToBlob(u){
   return new Blob([a],{type:'image/png'});
 }
 async function openChatWithPoster(num){
-  /* (DDL#032) پہلے پوسٹر کلپ بورڈ میں پوری طرح کاپی ہو، اس کے بعد ہی چیٹ کھلے —
-     پہلے ساتھ ساتھ چلتا تھا تو چیٹ کھلتے ہی کاپی رک جاتی تھی اور Paste نہیں ہوتا تھا */
-  let copied=false;
-  try{
-    if(!posterBlob) await refreshPoster();
-    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && posterBlob){
+  /* (DDL#034) پوسٹر تازہ بنے، کلپ بورڈ میں کاپی ہو (ضرورت پر دوبارہ کوشش)، تب چیٹ کھلے۔
+     کاپی نہ ہو تو خرابی کا نام دکھے اور شیئر کھل جائے — خالی چیٹ نہ کھلے */
+  let err='', ok=false;
+  try{ window.focus(); }catch(e){}
+  try{ await refreshPoster(); }catch(e){ err='PosterBuild'; }
+  for(let i=0;i<2 && !ok && posterBlob;i++){
+    try{
+      if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) throw {name:'NoClipboard'};
       await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]);
-      copied=true;
+      ok=true; err='';
+    }catch(e){
+      err=(e&&e.name)||'Error';
+      try{ window.focus(); }catch(x){}
+      await new Promise(r=>setTimeout(r,250));
     }
-  }catch(e){ copied=false; }
-  if(!copied){
-    /* کاپی نہ ہو سکی تو شیئر والا راستہ — پوسٹر ساتھ جائے گا */
-    toast('شیئر کھل رہا ہے — وہاں سے '+((getPerson(currentPersonId)||{}).name||'')+' چنیں');
+  }
+  if(!ok){
+    toast('کاپی نہ ہو سکی ('+(err||'?')+') — شیئر کھل رہا ہے');
     await sendPoster();
     return;
   }
   toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں');
-  await new Promise(r=>setTimeout(r,350));
+  await new Promise(r=>setTimeout(r,700));
   const appUrl='whatsapp://send?phone='+num, webUrl='https://wa.me/'+num;
   let left=false; const onHide=()=>{ if(document.hidden) left=true; };
   document.addEventListener('visibilitychange',onHide);
@@ -2804,6 +3121,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#032" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#034" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
