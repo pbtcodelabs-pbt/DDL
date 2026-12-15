@@ -1150,9 +1150,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#048";
+const APP_VERSION="DDL#049";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#049":"📇 فون بک: نمبر پر انگلی دبا کر رکھیں ← Copy (چھونے سے کال لگتی ہے)؛ 📋 اب خانہ کھول کر نمبر لگاتا ہے",
   "DDL#048":"📇 فون بک نہ کھلے تو «📒 فون بک کھولیں» — نمبر Copy کر کے واپس آئیں، خود لگ جائے؛ ہر نمبر کے ساتھ 📋 بٹن بھی",
   "DDL#047":"📇 فون بک نہ کھلے تو اب صاف ہدایت آتی ہے: Settings ← Apps ← Chrome ← Permissions ← Contacts ← Allow",
   "DDL#046":"💬 «زمان بھائی کو پوسٹر بھیجیں» پھر پہلے والا: پوسٹر کاپی ہو کر زمان کی چیٹ کھلتی ہے — چیٹ میں دبا کر Paste (کی بورڈ پر پوسٹر بھی) ← Send؛ ↗️ شیئر الگ بٹن",
@@ -3106,20 +3107,23 @@ let ssPend=0;
 function ssNorm(t){ let d=String(t||'').replace(/[^\d+]/g,''); if(/^\+?92\d{10}$/.test(d)) d='0'+d.replace(/^\+?92/,''); return d; }
 function ssFind(t){ const m=String(t||'').replace(/[\s\-()]/g,'').match(/(\+?92|0)3\d{9}/); return m?ssNorm(m[0]):''; }
 async function ssPaste(k,quiet){
-  try{ const t=await navigator.clipboard.readText(); const d=ssFind(t);
+  const inp=document.getElementById('seP'+k);
+  try{ inp.focus(); }catch(x){}   /* DDL#049: پہلے خانہ کھلے — کی بورڈ پر کاپی والا نمبر خود نظر آتا ہے */
+  try{ const t=await Promise.race([navigator.clipboard.readText(), new Promise((_,j)=>setTimeout(()=>j(new Error('t')),1500))]); const d=ssFind(t);
     if(d){ document.getElementById('seP'+k).value=d; document.getElementById('seAlt').classList.remove('on'); toast('✅ نمبر لگ گیا — اب ✅ محفوظ کریں'); return true; }
-    if(!quiet) toast('📋 کاپی میں کوئی موبائل نمبر نہیں — فون بک میں نمبر پر انگلی رکھ کر Copy کریں',4000);
-  }catch(e){ if(!quiet) toast('📋 کاپی پڑھی نہ جا سکی — خانے میں انگلی رکھ کر Paste کریں',4000); }
+    if(!quiet) toast('📋 ابھی کوئی نمبر کاپی نہیں ہوا — فون بک میں نمبر پر انگلی دبا کر رکھیں ← Copy',5000);
+  }catch(e){ if(!quiet) toast('📋 کی بورڈ کے اوپر کاپی والا نمبر دبائیں، یا خانے میں انگلی دبا کر Paste',5000); }
   try{ document.getElementById('seP'+k).focus(); }catch(x){}
   return false;
 }
-function ssAlt(k,why){ ssPend=k; document.getElementById('seAltTx').textContent='📇 فون بک یہاں سے نہیں کھلی'+(why?' ('+why+')':'')+' — نیچے والا بٹن دبائیں، فون بک کھلے گی؛ نمبر '+k+' والے رابطے کا نمبر Copy کریں اور واپس آئیں — نمبر خود لگ جائے گا (یا 📋 دبائیں)۔'; document.getElementById('seAlt').classList.add('on'); }
+function ssAlt(k,why){ ssPend=k; document.getElementById('seAltTx').innerHTML='📇 فون بک یہاں سے سیدھی نہیں کھلی — یوں کریں:<br>1️⃣ نیچے نیلا بٹن دبائیں، فون بک کھلے گی<br>2️⃣ رابطہ کھولیں<br>3️⃣ نمبر پر <b>انگلی دبا کر رکھیں</b> (صرف چھوئیں نہیں — ورنہ کال لگ جاتی ہے) ← <b>Copy</b><br>4️⃣ واپس آئیں — نمبر خود لگ جائے گا، ورنہ 📋 دبائیں'; document.getElementById('seAlt').classList.add('on'); }
 function ssAltGo(){ window.__ddlSharing=Date.now(); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && ssPend && document.getElementById('seAlt').classList.contains('on')){ const k=ssPend; setTimeout(()=>ssPaste(k,true),400); } });
 async function ssPick(k){
   if(!(navigator.contacts && navigator.contacts.select)){ ssAlt(k,''); return; }
   try{
-    const r=await navigator.contacts.select(['name','tel'],{multiple:false});
+    let pr=['tel']; try{ const sp=await navigator.contacts.getProperties(); if(sp&&sp.includes('name')) pr=['name','tel']; }catch(x){}
+    const r=await navigator.contacts.select(pr,{multiple:false});
     const c=r&&r[0]; if(!c) return;
     const tels=(c.tel||[]).map(t=>String(t).trim()).filter(Boolean); if(!tels.length){ toast('اس رابطے میں نمبر نہیں'); return; }
     let t=tels[0]; if(tels.length>1){ const ch=prompt('کون سا نمبر؟\n'+tels.map((x,i)=>(i+1)+') '+x).join('\n'),'1'); const i=parseInt(ch,10)-1; if(!(i>=0&&i<tels.length)) return; t=tels[i]; }
@@ -3421,6 +3425,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#048" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#049" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
