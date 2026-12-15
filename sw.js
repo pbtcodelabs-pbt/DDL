@@ -4,7 +4,7 @@
    نیا sw.js بائٹس میں بدلا → براؤزر اسے نیا مانتا ہے → install میں سرور کی تازہ index لی جاتی ہے
    (ورژن ملا کر دیکھا جاتا ہے) → skipWaiting → activate میں پرانے کیش صاف + clients.claim → صفحہ ری لوڈ۔
    ========================================================= */
-const CACHE_NAME = 'ddl-cache-DDL#049';
+const CACHE_NAME = 'ddl-cache-DDL#050';
 const FONT_CACHE = 'ddl-fonts-v1';
 const SW_VERSION = CACHE_NAME.replace('ddl-cache-', '');
 const isFontReq = (url) => /\.(ttf|otf|woff2?)$/i.test(url.pathname);

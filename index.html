@@ -1150,9 +1150,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#049";
+const APP_VERSION="DDL#050";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#050":"📤 نام والا بٹن بالکل DDL#035 جیسا: ہر دبانے پر تازہ پوسٹر کاپی ہو کر چیٹ کھلتی ہے — کی بورڈ پر پوسٹر ایک ٹچ",
   "DDL#049":"📇 فون بک: نمبر پر انگلی دبا کر رکھیں ← Copy (چھونے سے کال لگتی ہے)؛ 📋 اب خانہ کھول کر نمبر لگاتا ہے",
   "DDL#048":"📇 فون بک نہ کھلے تو «📒 فون بک کھولیں» — نمبر Copy کر کے واپس آئیں، خود لگ جائے؛ ہر نمبر کے ساتھ 📋 بٹن بھی",
   "DDL#047":"📇 فون بک نہ کھلے تو اب صاف ہدایت آتی ہے: Settings ← Apps ← Chrome ← Permissions ← Contacts ← Allow",
@@ -3155,7 +3156,7 @@ async function openChatWithPoster(num,app){
      (بزنس ہو تو اسی کا پیکج)؛ کاپی نہ ہو تو شیئر پٹی۔ چیٹ میں کی بورڈ پر کاپی شدہ پوسٹر / Paste سے ایک ٹچ میں */
   let err='', ok=false;
   try{ window.focus(); }catch(e){}
-  if(!posterBlob){ try{ await refreshPoster(); }catch(e){ err='PosterBuild'; } }
+  try{ await refreshPoster(); }catch(e){ err='PosterBuild'; }   /* DDL#050: DDL#035 کی طرح ہر بار تازہ پوسٹر بن کر کاپی (نیا کلپ — کی بورڈ پر نیا دکھے) */
   window.__ddlSharing=Date.now();
   for(let i=0;i<2 && !ok && posterBlob;i++){
     try{
@@ -3205,9 +3206,8 @@ function waReadyFlash(){
    کلپ بورڈ + چیٹ کھولنا (DDL#041) ناکام: چیٹ کھلتی تھی، پوسٹر نہیں آتا تھا — دوبارہ مرکزی نہ بنائیں۔ «💬 چیٹ کھولیں» صرف بات کرنے کے لیے (بغیر پوسٹر) */
 function sendMain(){   /* DDL#046: نام والا بٹن = چیٹ کھلے + پوسٹر پیچھے کاپی (DDL#035 جیسا)؛ نمبر نہ ہو تو شیئر */
   const S=getSendSel();
-  if(!posterBlob || _rp){ toast('⏳ پوسٹر تیار ہو رہا ہے — ایک لمحہ بعد دوبارہ دبائیں'); waReadyFlash(); return; }
   if(!S.num){ sendShare(); return; }
-  sendGuard(()=>openChatWithPoster(S.num,S.app));
+  sendGuard(()=>openChatWithPoster(S.num,S.app));   /* DDL#050: DDL#035 جیسا — «تیار ہو رہا ہے» والی روک نہیں، اندر خود تازہ بنتا ہے */
 }
 function sendChatOnly(){ const S=getSendSel(); if(!S.num){ toast('پہلے «✏️ نمبر بدلیں» سے نمبر لگائیں'); return; } openWaChat(S.num,S.app); }   /* DDL#045: بغیر پوسٹر */
 function sendChatOpen(){
@@ -3425,6 +3425,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#049" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#050" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
