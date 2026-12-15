@@ -673,7 +673,7 @@
 })();
 </script>
 <style id="pedCss">
-  /* (DDL#035) پوسٹر ایڈیٹر */
+  /* (DDL#036) پوسٹر ایڈیٹر */
   .pmodal .prev-wrap{position:sticky;top:-20px;z-index:3;background:var(--panel);padding:2px 0 6px;margin:0 -4px;}
   #pv{position:relative;width:fit-content;margin:0 auto;}
   .pmodal .poster-prev{aspect-ratio:9/16;height:40vh;height:40dvh;width:auto;max-width:100%;object-fit:contain;margin:0 auto;display:block;cursor:pointer;touch-action:manipulation;}
@@ -711,7 +711,7 @@
   .w-it{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:20px;color:var(--muted);opacity:.6;cursor:pointer;white-space:nowrap;overflow:visible;}
   .w-it.on{color:var(--ink);opacity:1;font-size:24px;}
   .wheel-band{position:absolute;left:10px;right:10px;top:40px;height:40px;border-top:2px solid #FFD54A;border-bottom:2px solid #FFD54A;border-radius:6px;pointer-events:none;}
-  /* (DDL#035) جگہ بدلنے کے چار تیر */
+  /* (DDL#036) جگہ بدلنے کے چار تیر */
   .mv-pad{display:flex;direction:ltr;gap:8px;justify-content:center;align-items:center;margin:6px 0 2px;}
   .mv-ar{flex:0 0 auto;width:58px;height:50px;border-radius:14px;border:1px solid #1D4ED8;background:#1D4ED8;color:#fff;font-size:26px;line-height:1;cursor:pointer;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 2px 5px rgba(0,0,0,.3);}
   .mv-ar:active{transform:scale(.92);background:#1536a8;}
@@ -1025,7 +1025,7 @@
     </div>
     <div class="modal-actions send-bar">
       <button class="btn-wa" id="waMainBtn" onclick="sendMain()">📤 پوسٹر واٹس ایپ پر بھیجیں</button>
-      <button class="btn-secondary" id="shareBtn2" onclick="sendPoster()" style="display:none;flex:0 0 auto;padding:0 14px">↗️ شیئر</button>
+      <button class="btn-secondary" id="shareBtn2" onclick="sendChat()" style="display:none;flex:0 0 auto;padding:0 14px" title="صرف چیٹ کھولیں (پوسٹر کاپی ہو کر)">💬 چیٹ</button>
       <button class="btn-secondary" onclick="savePosterFile()" style="flex:0 0 auto;padding:0 14px">💾</button>
     </div>
   </div>
@@ -1093,8 +1093,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#035";
-const UPDATE_NOTE='🆕 DDL#035: پوسٹر میں «جگہ» کا نیا آپشن — کسی بھی لفظ یا لائن کو چار تیروں (اوپر/نیچے/بائیں/دائیں) سے اپنی مرضی کی جگہ پر کریں'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#036";
+const UPDATE_NOTE='🆕 DDL#036: پوسٹر کا واٹس ایپ بٹن اب سیدھا شیئر کھولتا ہے — واٹس ایپ چنیں، پھر اسی نام کی چیٹ؛ پوسٹر تصویر خود لگ کر آتی ہے (پیسٹ کی ضرورت نہیں)؛ پرانا چیٹ کھولنے والا طریقہ «💬 چیٹ» بٹن میں'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -2147,7 +2147,7 @@ let posterBlob=null, posterName='';
 let posterHighlight=null;
 /* آئندہ حاضری کی تاریخ میں ہاتھ سے آگے/پیچھے (صرف اسی پوسٹر کے لیے) */
 let posterShift=0;
-/* ===== (DDL#035) پوسٹر ایڈیٹر — ہر لفظ / لائن / ڈبے کا فونٹ، سائز، موٹائی، رنگ، پس منظر اور بارڈر؛ ہر تبدیلی فوراً پوسٹر پر ===== */
+/* ===== (DDL#036) پوسٹر ایڈیٹر — ہر لفظ / لائن / ڈبے کا فونٹ، سائز، موٹائی، رنگ، پس منظر اور بارڈر؛ ہر تبدیلی فوراً پوسٹر پر ===== */
 const PFONTS=[
   {id:'noori',name:'نوری نستعلیق',fam:'Noori'},
   {id:'ksh',name:'نوری کشیدہ',fam:'NooriKasheeda'},
@@ -2214,7 +2214,7 @@ function prow(ctx,box,lid,parts,x,align,o){
   const mk=k=>{ info.forEach(n=>{ n.fs=Math.round(n.size*k); ctx.font=(n.b.b?'bold ':'')+n.fs+'px '+n.fam; n.w=ctx.measureText(n.pt.t).width; }); return info.reduce((s,n)=>s+n.w,0)+gap*(info.length-1); };
   let k=1, total=mk(1);
   if(o.fit && !userSc){ while(total>o.fit && k>0.5){ k-=0.04; total=mk(k); } }
-  const ldx=L.dx||0, ldy=L.dy||0;   /* (DDL#035) لائن کی جگہ کی تبدیلی */
+  const ldx=L.dx||0, ldy=L.dy||0;   /* (DDL#036) لائن کی جگہ کی تبدیلی */
   const right=(align==='right'? x : align==='left'? x+total : x+total/2)+ldx, left=right-total;
   const yy=parts[0].y+ldy, mf=Math.max.apply(null,info.map(n=>n.fs));
   const top=yy-mf*.95, bot=yy+mf*.38;
@@ -2316,7 +2316,7 @@ function edSet(k,v){ pstSet(k,v); }
 function edSz(d){ const c=Math.round((pstGet('sc')||1)*100)/100; pstSet('sc',Math.max(.3,Math.min(4,Math.round((c+d)*100)/100))); }
 function edSzSlide(v){ const e=document.getElementById('szVal'); if(e) e.textContent=v+'%'; pstSet('sc',v/100,true); }
 function edWt(d){ const c=pstGet('wt'); const base=c==null? (PDEFW[PSEL.line]||0) : c; pstSet('wt',Math.max(0,Math.min(4,base+d))); }
-/* ===== (DDL#035) جگہ بدلنا — چار تیر؛ دبا کر رکھیں تو مسلسل چلتا ہے ===== */
+/* ===== (DDL#036) جگہ بدلنا — چار تیر؛ دبا کر رکھیں تو مسلسل چلتا ہے ===== */
 let MSTEP=20, _mvT=0, _mvI=0;
 function mvOK(){ return PSEL.scope!=='b' && !!PSEL.line; }
 function mvVal(){ const o=pcur(false); return 'افقی \u2066'+(o.dx||0)+'\u2069 | عمودی \u2066'+(o.dy||0)+'\u2069'; }
@@ -2933,7 +2933,7 @@ function dataUrlToBlob(u){
   return new Blob([a],{type:'image/png'});
 }
 async function openChatWithPoster(num){
-  /* (DDL#035) پوسٹر تازہ بنے، کلپ بورڈ میں کاپی ہو (ضرورت پر دوبارہ کوشش)، تب چیٹ کھلے۔
+  /* (DDL#036) پوسٹر تازہ بنے، کلپ بورڈ میں کاپی ہو (ضرورت پر دوبارہ کوشش)، تب چیٹ کھلے۔
      کاپی نہ ہو تو خرابی کا نام دکھے اور شیئر کھل جائے — خالی چیٹ نہ کھلے */
   let err='', ok=false;
   try{ window.focus(); }catch(e){}
@@ -2965,7 +2965,18 @@ async function openChatWithPoster(num){
     if(!left && !document.hidden){ const a=document.createElement('a'); a.href=webUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   },1500);
 }
+/* (DDL#036) مرکزی بٹن: پوسٹر تصویر سیدھی شیئر شیٹ سے — واٹس ایپ چنیں، پھر اس نام کی چیٹ؛ تصویر خود لگ کر آتی ہے۔
+   (ویب سے واٹس ایپ کے کسی نمبر کی چیٹ میں تصویر خود نہیں ڈالی جا سکتی؛ کلپ بورڈ Paste اکثر نہیں چلتا، اس لیے یہی پکا راستہ ہے)
+   شیئر نہ ہو سکے (کمپیوٹر وغیرہ) تو پرانا طریقہ: کاپی + چیٹ کھولنا */
 function sendMain(){
+  const p=getPerson(currentPersonId), num=waNumber(p&&p.phone);
+  if(canShareFile()){
+    if(p&&p.name) toast('واٹس ایپ چنیں، پھر «'+p.name+'» کی چیٹ');
+    sendPoster();           /* posterBlob تیار ہو تو بغیر انتظار شیئر کھلتا ہے (ٹچ کی اجازت قائم رہتی ہے) */
+  } else if(num) openChatWithPoster(num);
+  else sendPoster();
+}
+function sendChat(){
   const p=getPerson(currentPersonId), num=waNumber(p&&p.phone);
   if(num) openChatWithPoster(num); else sendPoster();
 }
@@ -3169,6 +3180,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#035" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#036" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
