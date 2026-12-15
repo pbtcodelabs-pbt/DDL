@@ -697,6 +697,9 @@
   .se-row{display:flex;gap:6px;align-items:center;margin:4px 0}
   .se-row b{flex:0 0 auto;font-size:13px;font-weight:normal;color:var(--muted)}
   .se-row input{flex:1 1 0;min-width:0;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);font-size:15px;direction:ltr;text-align:right;font-family:inherit}
+  #seAlt{display:none;margin:6px 0;padding:8px;border-radius:10px;background:#fff7e0;border:1.5px solid #f0c24b;font-size:13px;line-height:1.9}
+  #seAlt.on{display:block}
+  #seAlt a{display:block;margin-top:6px;padding:8px;border-radius:10px;background:#1d4ed8;color:#fff;text-align:center;text-decoration:none;font-size:15px}
   .se-row button{flex:0 0 auto;width:38px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:17px;cursor:pointer}
   .se-act{display:flex;gap:6px;margin-top:6px}
   .se-act button{flex:1;padding:7px;border-radius:10px;border:0;font-family:inherit;font-size:14px;cursor:pointer}
@@ -1009,8 +1012,9 @@
       <div class="ss-row" id="ssApps"></div>
       <button type="button" class="ss-edbtn" id="ssEdBtn" onclick="ssEdOpen()">✏️ نمبر بدلیں / فون بک سے لیں</button>
       <div id="ssEdit">
-        <div class="se-row"><b>نمبر 1</b><input type="tel" id="seP1" inputmode="tel" placeholder="03001234567"><button type="button" onclick="ssPick(1)" title="فون بک سے">📇</button><button type="button" onclick="ssClr(1)" title="مٹائیں">✕</button></div>
-        <div class="se-row"><b>نمبر 2</b><input type="tel" id="seP2" inputmode="tel" placeholder="03211234567"><button type="button" onclick="ssPick(2)" title="فون بک سے">📇</button><button type="button" onclick="ssClr(2)" title="مٹائیں">✕</button></div>
+        <div class="se-row"><b>نمبر 1</b><input type="tel" id="seP1" inputmode="tel" placeholder="03001234567"><button type="button" onclick="ssPick(1)" title="فون بک سے">📇</button><button type="button" onclick="ssPaste(1)" title="کاپی شدہ نمبر لگائیں">📋</button><button type="button" onclick="ssClr(1)" title="مٹائیں">✕</button></div>
+        <div class="se-row"><b>نمبر 2</b><input type="tel" id="seP2" inputmode="tel" placeholder="03211234567"><button type="button" onclick="ssPick(2)" title="فون بک سے">📇</button><button type="button" onclick="ssPaste(2)" title="کاپی شدہ نمبر لگائیں">📋</button><button type="button" onclick="ssClr(2)" title="مٹائیں">✕</button></div>
+        <div id="seAlt"><div id="seAltTx"></div><a id="seAltA" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CONTACTS;end" onclick="ssAltGo()">📒 فون بک کھولیں</a></div>
         <div class="se-act"><button type="button" class="ok" onclick="ssEdSave()">✅ محفوظ کریں</button><button type="button" class="no" onclick="ssEdClose()">بند</button></div>
       </div>
     </div>
@@ -1146,9 +1150,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#047";
+const APP_VERSION="DDL#048";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#048":"📇 فون بک نہ کھلے تو «📒 فون بک کھولیں» — نمبر Copy کر کے واپس آئیں، خود لگ جائے؛ ہر نمبر کے ساتھ 📋 بٹن بھی",
   "DDL#047":"📇 فون بک نہ کھلے تو اب صاف ہدایت آتی ہے: Settings ← Apps ← Chrome ← Permissions ← Contacts ← Allow",
   "DDL#046":"💬 «زمان بھائی کو پوسٹر بھیجیں» پھر پہلے والا: پوسٹر کاپی ہو کر زمان کی چیٹ کھلتی ہے — چیٹ میں دبا کر Paste (کی بورڈ پر پوسٹر بھی) ← Send؛ ↗️ شیئر الگ بٹن",
   "DDL#045":"📤 «زمان بھائی کو پوسٹر بھیجیں» = پوسٹر کے ساتھ شیئر پٹی (اوپر قطار میں زمان کی چیٹ، یا WhatsApp ← زمان) — پوسٹر تصویر بن کر چیٹ میں لگ کر آتا ہے؛ «💬 صرف چیٹ کھولیں» بغیر پوسٹر؛ 📇 فون بک دوسرے طریقے سے بھی",
@@ -3095,19 +3100,31 @@ function pickSendNum(i){ savePersonPref('sendNum',i); }
 function ssEdOpen(){ const p=getPerson(currentPersonId)||{}; document.getElementById('seP1').value=p.phone||''; document.getElementById('seP2').value=p.phone2||''; document.getElementById('ssEdit').classList.add('on'); }
 function ssEdClose(){ document.getElementById('ssEdit').classList.remove('on'); }
 function ssClr(k){ const e=document.getElementById('seP'+k); e.value=''; e.focus(); }
+/* DDL#048: 📇 = Chrome کا Contact Picker (ایک ہی کوشش، انگلی کے لمس پر)؛ نہ کھلے تو پیلا ڈبہ: «📒 فون بک کھولیں»
+   (فون کی Contacts ایپ) → نمبر Copy → واپس آتے ہی خود لگ جائے؛ 📋 = کاپی شدہ نمبر خانے میں */
+let ssPend=0;
+function ssNorm(t){ let d=String(t||'').replace(/[^\d+]/g,''); if(/^\+?92\d{10}$/.test(d)) d='0'+d.replace(/^\+?92/,''); return d; }
+function ssFind(t){ const m=String(t||'').replace(/[\s\-()]/g,'').match(/(\+?92|0)3\d{9}/); return m?ssNorm(m[0]):''; }
+async function ssPaste(k,quiet){
+  try{ const t=await navigator.clipboard.readText(); const d=ssFind(t);
+    if(d){ document.getElementById('seP'+k).value=d; document.getElementById('seAlt').classList.remove('on'); toast('✅ نمبر لگ گیا — اب ✅ محفوظ کریں'); return true; }
+    if(!quiet) toast('📋 کاپی میں کوئی موبائل نمبر نہیں — فون بک میں نمبر پر انگلی رکھ کر Copy کریں',4000);
+  }catch(e){ if(!quiet) toast('📋 کاپی پڑھی نہ جا سکی — خانے میں انگلی رکھ کر Paste کریں',4000); }
+  try{ document.getElementById('seP'+k).focus(); }catch(x){}
+  return false;
+}
+function ssAlt(k,why){ ssPend=k; document.getElementById('seAltTx').textContent='📇 فون بک یہاں سے نہیں کھلی'+(why?' ('+why+')':'')+' — نیچے والا بٹن دبائیں، فون بک کھلے گی؛ نمبر '+k+' والے رابطے کا نمبر Copy کریں اور واپس آئیں — نمبر خود لگ جائے گا (یا 📋 دبائیں)۔'; document.getElementById('seAlt').classList.add('on'); }
+function ssAltGo(){ window.__ddlSharing=Date.now(); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && ssPend && document.getElementById('seAlt').classList.contains('on')){ const k=ssPend; setTimeout(()=>ssPaste(k,true),400); } });
 async function ssPick(k){
-  if(!(navigator.contacts && navigator.contacts.select)){ toast('اس فون / براؤزر میں فون بک نہیں کھلتی — نمبر خود لکھ دیں'); return; }
+  if(!(navigator.contacts && navigator.contacts.select)){ ssAlt(k,''); return; }
   try{
-    let r;   /* DDL#045: بعض فون ['name','tel'] پر TypeError دیتے ہیں — پھر صرف ['tel'] */
-    try{ r=await navigator.contacts.select(['name','tel'],{multiple:false}); }
-    catch(e1){ if(e1&&e1.name==='AbortError') return; r=await navigator.contacts.select(['tel']); }
+    const r=await navigator.contacts.select(['name','tel'],{multiple:false});
     const c=r&&r[0]; if(!c) return;
     const tels=(c.tel||[]).map(t=>String(t).trim()).filter(Boolean); if(!tels.length){ toast('اس رابطے میں نمبر نہیں'); return; }
     let t=tels[0]; if(tels.length>1){ const ch=prompt('کون سا نمبر؟\n'+tels.map((x,i)=>(i+1)+') '+x).join('\n'),'1'); const i=parseInt(ch,10)-1; if(!(i>=0&&i<tels.length)) return; t=tels[i]; }
-    let d=t.replace(/[^\d+]/g,''); if(/^\+?92\d{10}$/.test(d)) d='0'+d.replace(/^\+?92/,''); document.getElementById('seP'+k).value=d;   /* +92… → 03… */
-  }catch(e){ if(e&&e.name!=='AbortError'){   /* DDL#047: TypeError = Chrome کو فون میں «Contacts» کی اجازت نہیں — مستقل ہدایت */
-    alert('📇 فون بک کھولنے کے لیے ایک دفعہ اجازت دیں:\n\n1) فون کی Settings کھولیں\n2) Apps ← Chrome\n3) Permissions (اجازتیں)\n4) Contacts (رابطے) ← Allow\n\nپھر واپس آ کر 📇 دوبارہ دبائیں۔\n('+(e.name||'?')+')');
-    try{ document.getElementById('seP'+k).focus(); }catch(x){} } }
+    document.getElementById('seP'+k).value=ssNorm(t);
+  }catch(e){ if(e&&e.name==='AbortError') return; ssAlt(k,(e&&(e.message||e.name))||''); }
 }
 function ssEdSave(){
   const a=document.getElementById('seP1').value.trim(), b=document.getElementById('seP2').value.trim();
@@ -3404,6 +3421,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#047" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#048" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
