@@ -41,17 +41,14 @@
     padding-bottom:40px;
   }
   .version-banner{
-    text-align:center;font-size:15px;font-weight:800;
-    padding:7px 10px;
+    text-align:center;font-size:12px;font-weight:600;letter-spacing:1px;
+    padding:8px 10px;
     background:var(--bg);
-    color:var(--ink);
-    cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;
+    color:var(--muted);
   }
   #versionTag{
-    display:inline-block;padding:2px 16px 3px;border-radius:999px;
-    background:#0F2A45;color:#FFD54A;border:1.5px solid #FFD54A;
-    font-size:17px;font-weight:800;letter-spacing:1.2px;
-    box-shadow:0 2px 8px rgba(0,0,0,.28);
+    font-weight:700;
+    animation:softGlow 7s ease-in-out infinite;
   }
   @keyframes softGlow{
     0%{   color:#F4A825; text-shadow:0 0 4px rgba(244,168,37,.35); }
@@ -447,8 +444,7 @@
   /* ===== DDL#026: پورا کھاتہ ایک ہی صفحے میں — باہر کچھ نہیں جاتا؛ صرف ریکارڈ کی فہرست اپنے اندر چلتی ہے ===== */
   html,body{overflow-x:hidden;}
   body.onperson{height:100vh;height:100dvh;overflow:hidden;padding-bottom:0;}
-  body.onperson .version-banner{padding:3px 8px;font-size:13px;line-height:1.3;}
-  body.onperson #versionTag{font-size:14px;padding:0 12px 1px;}
+  body.onperson .version-banner{padding:3px 8px;font-size:11px;line-height:1.3;}
   #personScreen{height:calc(100vh - 22px);height:calc(100dvh - 22px);overflow:hidden;}
   .pfit{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;}
   .pfit>*{flex:none;}
@@ -641,15 +637,15 @@
 (function(){ var A = window.AppUpd; if(!A || A.__quiet) return; A.__quiet = 1;
   var origPeek = A.peek, on = false, pct = 0, tm = 0, ownC = null, touch = 0;
   function sharedLS(fn){ try{ var f = document.createElement('iframe'); f.style.display = 'none'; (document.body || document.documentElement).appendChild(f); var r = fn(f.contentWindow.localStorage); f.remove(); return r; }catch(e){ return null; } }
-  function own(){ if(ownC !== null) return ownC; try{ if(localStorage.getItem('ddlUpdQuiet') !== '1'){ ownC = true; return true; } }catch(e){} var v = sharedLS(function(ls){ return ls.getItem('pbt_upd_owner') === '1' || !!ls.getItem('pbt_devpass_v1'); });
+  function own(){ if(ownC !== null) return ownC; var v = sharedLS(function(ls){ return ls.getItem('pbt_upd_owner') === '1' || !!ls.getItem('pbt_devpass_v1'); });
     if(!v){ try{ v = localStorage.getItem('pbt_upd_owner') === '1'; }catch(e){} } ownC = !!v; return ownC; }
   window.pbtUpdOwnerMark = function(){ ownC = true; sharedLS(function(ls){ ls.setItem('pbt_upd_owner', '1'); }); try{ localStorage.setItem('pbt_upd_owner', '1'); }catch(e){} };
   /* ڈویلپر پینل کا درست پاس ورڈ = مالک کا فون (اگلی بار سے پٹی) */
   setTimeout(function hk(){ try{ var p = window.pbtHubPwOk; if(typeof p === 'function' && !p.__q){ var w = function(){ return Promise.resolve(p.apply(this, arguments)).then(function(ok){ if(ok) window.pbtUpdOwnerMark(); return ok; }); }; w.__q = 1; window.pbtHubPwOk = w; } }catch(e){} }, 3000);
   function E(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function css(){ if(document.getElementById('qupdCss')) return; var s = document.createElement('style'); s.id = 'qupdCss';
-    s.textContent = '#qupdBar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:7px;width:0;z-index:2147483647;background:linear-gradient(90deg,#f59e0b,#fde047,#10b981);box-shadow:0 0 6px rgba(245,158,11,.8);transition:width .4s ease,opacity .6s;pointer-events:none}'
-      + '#qupdBar i{position:absolute;right:6px;top:9px;font:800 12px/1 Arial,sans-serif;color:#fff;background:rgba(13,59,102,.85);padding:2px 6px;border-radius:8px;white-space:nowrap;font-style:normal;direction:ltr}'
+    s.textContent = '#qupdBar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:3px;width:0;z-index:2147483647;background:linear-gradient(90deg,#f59e0b,#fde047,#10b981);box-shadow:0 0 6px rgba(245,158,11,.8);transition:width .4s ease,opacity .6s;pointer-events:none}'
+      + '#qupdBar i{position:absolute;right:4px;top:4px;font:800 10px/1 Arial,sans-serif;color:#fff;background:rgba(13,59,102,.85);padding:2px 6px;border-radius:8px;white-space:nowrap;font-style:normal;direction:ltr}'
       + '#qupdOk{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483647;width:min(360px,calc(100vw - 20px));box-sizing:border-box;background:#ecfdf5;border:2px solid #10b981;border-radius:14px;padding:8px 12px;box-shadow:0 8px 22px rgba(0,0,0,.25);font:600 13px/1.6 Arial,sans-serif;color:#065f46;cursor:pointer;animation:qupdIn .3s ease;text-align:start}'
       + '#qupdOk b{direction:ltr;unicode-bidi:isolate}#qupdOk s{color:#9ca3af}#qupdOk .n{display:block;color:#78350f;font-weight:700;margin-top:2px;max-height:30vh;overflow:auto;overflow-wrap:anywhere;unicode-bidi:plaintext}'
       + '@keyframes qupdIn{from{transform:translate(-50%,-120%)}to{transform:translate(-50%,0)}}';
@@ -664,50 +660,24 @@
   A.done = function(oldV, newV, note){ on = false; if(!own() || !document.body){ stop(false); return; } bar(); stop(true);
     if(!note && A._peekNote && A._peekV === newV) note = A._peekNote;
     css(); var o = document.getElementById('qupdOk'); if(o) o.remove(); o = document.createElement('div'); o.id = 'qupdOk';
-    o.setAttribute('dir','rtl'); o.style.fontFamily='inherit'; o.style.fontSize='14px'; o.innerHTML = '✅ اپڈیٹ مکمل: ' + (oldV ? '<s><b>' + E(oldV) + '</b></s> ← ' : '') + '<b>' + E(newV) + '</b>' + (note ? '<span class="n">🛠️ ' + E(note) + '</span>' : '');
-    o.onclick = function(){ o.remove(); }; document.body.appendChild(o); setTimeout(function(){ if(o.parentNode) o.remove(); }, 15000); };
+    o.innerHTML = '✅ Updated: ' + (oldV ? '<s><b>' + E(oldV) + '</b></s> → ' : '') + '<b>' + E(newV) + '</b>' + (note ? '<span class="n">🛠️ ' + E(note) + '</span>' : '');
+    o.onclick = function(){ o.remove(); }; document.body.appendChild(o); setTimeout(function(){ if(o.parentNode) o.remove(); }, 10000); };
   /* نیا ورژن آنے پر صفحہ تب تازہ ہو جب گاہک کچھ لکھ / دبا نہ رہا ہو */
   try{ ['pointerdown', 'keydown', 'input', 'touchmove', 'wheel'].forEach(function(ev){ window.addEventListener(ev, function(){ touch = Date.now(); }, { passive: true, capture: true }); }); }catch(e){}
   function safe(){ if(document.visibilityState === 'hidden') return true; var ae = document.activeElement, typing = ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable); return !typing && Date.now() - touch > 8000; }
+  try{ var SW = navigator.serviceWorker; if(SW && !SW.__quiet){ SW.__quiet = 1; var add = SW.addEventListener.bind(SW), pend = [];
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden'){ var p = pend.splice(0); p.forEach(function(f){ try{ f(); }catch(e){} }); } });
+    SW.addEventListener = function(t, fn, o){ if(t !== 'controllerchange' || typeof fn !== 'function') return add(t, fn, o);
+      return add(t, function(ev){ var self = this, fired = false; function run(){ if(fired) return; fired = true; var i = pend.indexOf(run); if(i >= 0) pend.splice(i, 1); fn.call(self, ev); }
+        if(safe()) return run(); pend.push(run); (function wait(){ if(fired) return; if(safe()) run(); else setTimeout(wait, 2000); })(); }, o); }; } }catch(e){}
 })();
 </script>
 <style id="pedCss">
-  /* (DDL#036) پوسٹر ایڈیٹر */
+  /* (DDL#035) پوسٹر ایڈیٹر */
   .pmodal .prev-wrap{position:sticky;top:-20px;z-index:3;background:var(--panel);padding:2px 0 6px;margin:0 -4px;}
   #pv{position:relative;width:fit-content;margin:0 auto;}
   .pmodal .poster-prev{aspect-ratio:9/16;height:40vh;height:40dvh;width:auto;max-width:100%;object-fit:contain;margin:0 auto;display:block;cursor:pointer;touch-action:manipulation;}
   #selBox{position:absolute;display:none;pointer-events:none;border:3px dashed #FFD54A;border-radius:8px;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 14px rgba(255,213,74,.7);transition:all .12s;}
-  #cleanView{position:fixed;inset:0;z-index:2147483000;background:#000;display:none;align-items:center;justify-content:center}
-  #cleanView.on{display:flex}
-  #cleanView img{max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;display:block}
-  #cleanView .cv-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.22);color:#fff;font-size:20px;cursor:pointer}
-  #cleanView .cv-bar{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;padding:0 14px}
-  #cleanView .cv-bar button{flex:1;max-width:200px;padding:12px 8px;border-radius:12px;border:none;background:rgba(255,255,255,.9);color:#0F2A45;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
-  #cleanView .cv-bar button.g{background:#25D366;color:#053d22}
-  #sendSel{margin:2px 0 4px}
-  .ss-lab{text-align:center;font-size:12px;color:var(--muted);margin:2px 0}
-  .ss-row{display:flex;gap:6px;justify-content:center;margin:3px 0;flex-wrap:nowrap}
-  .ss-chip{flex:1 1 0;min-width:0;padding:4px 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg-soft);color:var(--ink);font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ss-chip.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8}
-  .ss-chip.biz.on{background:#0F9D58;border-color:#0F9D58}
-  /* DDL#043: پوسٹر پر ہی نمبر بدلیں / فون بک / مٹائیں */
-  .ss-edbtn{display:block;margin:4px auto 2px;padding:3px 14px;border-radius:999px;border:1.5px dashed #1D4ED8;background:#EFF6FF;color:#1D4ED8;font-family:inherit;font-size:13px;cursor:pointer}
-  #ssEdit{display:none;margin:4px 0;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg-soft)}
-  #ssEdit.on{display:block}
-  .se-row{display:flex;gap:6px;align-items:center;margin:4px 0}
-  .se-row b{flex:0 0 auto;font-size:13px;font-weight:normal;color:var(--muted)}
-  .se-row input{flex:1 1 0;min-width:0;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);font-size:15px;direction:ltr;text-align:right;font-family:inherit}
-  #seAlt{display:none;margin:6px 0;padding:8px;border-radius:10px;background:#fff7e0;border:1.5px solid #f0c24b;font-size:13px;line-height:1.9}
-  #seAlt.on{display:block}
-  #seAlt a{display:block;margin-top:6px;padding:8px;border-radius:10px;background:#1d4ed8;color:#fff;text-align:center;text-decoration:none;font-size:15px}
-  .se-row button{flex:0 0 auto;width:38px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:17px;cursor:pointer}
-  .se-act{display:flex;gap:6px;margin-top:6px}
-  .se-act button{flex:1;padding:7px;border-radius:10px;border:0;font-family:inherit;font-size:14px;cursor:pointer}
-  .se-act .ok{background:#16A34A;color:#fff} .se-act .no{background:#E2E8F0;color:#334155}
-  .act-row{display:flex;gap:8px;margin:6px 0 4px}
-  .act-row button{flex:1;padding:11px 6px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
-  .act-row .btn-save{background:#F59E0B;color:#2b1a00;border:none}
-  .pmodal.ed-closed .poster-prev{height:40vh;height:40dvh}
   .ed-bar{display:flex;align-items:center;gap:5px;margin:5px 0 0;}
   .ed-bar .tg{flex:1;min-width:0;text-align:center;font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:4px 6px;}
   .ed-b{flex:0 0 auto;border:1px solid var(--line);background:var(--bg-soft);color:var(--ink);border-radius:9px;padding:5px 10px;font-size:14px;line-height:1.35;cursor:pointer;font-family:inherit;}
@@ -725,8 +695,8 @@
   .ed-chip{flex:0 0 auto;padding:5px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer;white-space:nowrap;font-family:inherit;}
   .ed-chip.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8;}
   .ed-rg{flex:1 1 90px;min-width:90px;}
-  button.sw{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.55);cursor:pointer;padding:0;box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),inset 0 3px 4px rgba(255,255,255,.45),0 1px 4px rgba(0,0,0,.45);}
-  button.sw.on{outline:3px solid #FFD54A;outline-offset:1px;transform:scale(1.1);}
+  .sw{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.55);cursor:pointer;padding:0;box-shadow:inset 0 -4px 7px rgba(0,0,0,.28),inset 0 3px 4px rgba(255,255,255,.45),0 1px 4px rgba(0,0,0,.45);}
+  .sw.on{outline:3px solid #FFD54A;outline-offset:1px;transform:scale(1.1);}
   .ed-cp{flex:0 0 auto;width:36px;height:32px;border:none;background:none;padding:0;cursor:pointer;}
   .ed-shade{margin-top:5px;justify-content:center;}
   .ed-sb{display:inline-flex;align-items:center;gap:8px;}
@@ -741,7 +711,7 @@
   .w-it{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:20px;color:var(--muted);opacity:.6;cursor:pointer;white-space:nowrap;overflow:visible;}
   .w-it.on{color:var(--ink);opacity:1;font-size:24px;}
   .wheel-band{position:absolute;left:10px;right:10px;top:40px;height:40px;border-top:2px solid #FFD54A;border-bottom:2px solid #FFD54A;border-radius:6px;pointer-events:none;}
-  /* (DDL#036) جگہ بدلنے کے چار تیر */
+  /* (DDL#035) جگہ بدلنے کے چار تیر */
   .mv-pad{display:flex;direction:ltr;gap:8px;justify-content:center;align-items:center;margin:6px 0 2px;}
   .mv-ar{flex:0 0 auto;width:58px;height:50px;border-radius:14px;border:1px solid #1D4ED8;background:#1D4ED8;color:#fff;font-size:26px;line-height:1;cursor:pointer;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 2px 5px rgba(0,0,0,.3);}
   .mv-ar:active{transform:scale(.92);background:#1536a8;}
@@ -753,7 +723,7 @@
 </head>
 <body>
 
-<div class="version-banner" onclick="verTap()">ورژن <span id="versionTag"></span></div>
+<div class="version-banner">✨ ورژن: <span id="versionTag"></span> ✨</div>
 
 <!-- ============ HOME SCREEN ============ -->
 <div id="homeScreen">
@@ -942,10 +912,8 @@
     <div class="field-label">معمول کی قیمت فی یونٹ</div>
     <input type="number" id="perRate" placeholder="مثلاً: 180">
 
-    <div class="field-label">📱 موبائل نمبر 1 (واٹس ایپ — پوسٹر اسی کی چیٹ میں)</div>
+    <div class="field-label">واٹس ایپ نمبر (پوسٹر اسی کی چیٹ میں)</div>
     <input type="tel" id="perPhone" placeholder="مثلاً: 03001234567" inputmode="tel" style="direction:ltr;text-align:right">
-    <div class="field-label">📱 موبائل نمبر 2 (اختیاری — نمبر 1 پر واٹس ایپ نہ ہو تو پوسٹر پر یہ چن لیں)</div>
-    <input type="tel" id="perPhone2" placeholder="مثلاً: 03211234567" inputmode="tel" style="direction:ltr;text-align:right">
 
 
     <button type="button" class="btn-secondary" id="openingBtn" style="width:100%;margin-top:12px;display:none;" onclick="closePersonModal();openOpening()">سابقہ بقایہ (پرانا حساب) ✏️</button>
@@ -1006,19 +974,7 @@
   <div class="modal pmodal">
     <div class="modal-head"><h2 id="posterTitle">حاضری پوسٹر</h2><button class="close" onclick="closePoster()">✕</button></div>
     <div class="prev-wrap"><div id="pv"><img class="poster-prev" id="posterImg" alt="پوسٹر" onclick="pvTap(event)"><div id="selBox"></div></div></div>
-    <div id="sendSel" style="display:none">
-      <div class="ss-lab">💬 سبز بٹن کس نمبر اور کس واٹس ایپ (سادہ / بزنس) پر جائے — چن لیں، یاد رہتا ہے</div>
-      <div class="ss-row" id="ssNums"></div>
-      <div class="ss-row" id="ssApps"></div>
-      <button type="button" class="ss-edbtn" id="ssEdBtn" onclick="ssEdOpen()">✏️ نمبر بدلیں / فون بک سے لیں</button>
-      <div id="ssEdit">
-        <div class="se-row"><b>نمبر 1</b><input type="tel" id="seP1" inputmode="tel" placeholder="03001234567"><button type="button" onclick="ssPick(1)" title="فون بک سے">📇</button><button type="button" onclick="ssPaste(1)" title="کاپی شدہ نمبر لگائیں">📋</button><button type="button" onclick="ssClr(1)" title="مٹائیں">✕</button></div>
-        <div class="se-row"><b>نمبر 2</b><input type="tel" id="seP2" inputmode="tel" placeholder="03211234567"><button type="button" onclick="ssPick(2)" title="فون بک سے">📇</button><button type="button" onclick="ssPaste(2)" title="کاپی شدہ نمبر لگائیں">📋</button><button type="button" onclick="ssClr(2)" title="مٹائیں">✕</button></div>
-        <div id="seAlt"><div id="seAltTx"></div><a id="seAltA" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CONTACTS;end" onclick="ssAltGo()">📒 فون بک کھولیں</a></div>
-        <div class="se-act"><button type="button" class="ok" onclick="ssEdSave()">✅ محفوظ کریں</button><button type="button" class="no" onclick="ssEdClose()">بند</button></div>
-      </div>
-    </div>
-    <div id="edDock" style="display:none">
+    <div id="edDock">
       <div class="ed-bar">
         <button class="ed-b" onclick="selStep(-1)" title="پچھلا لفظ">▶</button>
         <div class="tg" id="edTarget">—</div>
@@ -1069,22 +1025,9 @@
     </div>
     <div class="modal-actions send-bar">
       <button class="btn-wa" id="waMainBtn" onclick="sendMain()">📤 پوسٹر واٹس ایپ پر بھیجیں</button>
+      <button class="btn-secondary" id="shareBtn2" onclick="sendPoster()" style="display:none;flex:0 0 auto;padding:0 14px">↗️ شیئر</button>
+      <button class="btn-secondary" onclick="savePosterFile()" style="flex:0 0 auto;padding:0 14px">💾</button>
     </div>
-    <div class="act-row" id="actRow">
-      <button class="btn-save" onclick="savePosterFile()">💾 سیو</button>
-      <button class="btn-secondary" id="shareBtn2" onclick="sendShare()" title="سب ایپس والی شیئر پٹی">↗️ شیئر</button>
-      <button class="btn-secondary" id="edToggle" onclick="toggleEd()">✏️ ایڈٹ پینل</button>
-    </div>
-  </div>
-</div>
-
-<!-- صاف پوسٹر (صرف پوسٹر، کوئی پینل / بٹن نہیں) -->
-<div id="cleanView" onclick="closeClean()">
-  <img id="cleanImg" alt="پوسٹر">
-  <button type="button" class="cv-x" onclick="closeClean();event.stopPropagation()">✕</button>
-  <div class="cv-bar" onclick="event.stopPropagation()">
-    <button type="button" onclick="sendMain()" class="g">📤 بھیجیں</button>
-    <button type="button" onclick="sendShare()">↗️ شیئر</button>
   </div>
 </div>
 
@@ -1150,27 +1093,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#051";
-/* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
-const UPDATE_NOTES={
-  "DDL#051":"🎨 آئیں / نہ آئیں پوسٹر کے رنگوں کی گولیاں پھر سیدھی قطار میں (ایک دوسرے پر نہیں چڑھتیں)",
-  "DDL#050":"📤 نام والا بٹن بالکل DDL#035 جیسا: ہر دبانے پر تازہ پوسٹر کاپی ہو کر چیٹ کھلتی ہے — کی بورڈ پر پوسٹر ایک ٹچ",
-  "DDL#049":"📇 فون بک: نمبر پر انگلی دبا کر رکھیں ← Copy (چھونے سے کال لگتی ہے)؛ 📋 اب خانہ کھول کر نمبر لگاتا ہے",
-  "DDL#048":"📇 فون بک نہ کھلے تو «📒 فون بک کھولیں» — نمبر Copy کر کے واپس آئیں، خود لگ جائے؛ ہر نمبر کے ساتھ 📋 بٹن بھی",
-  "DDL#047":"📇 فون بک نہ کھلے تو اب صاف ہدایت آتی ہے: Settings ← Apps ← Chrome ← Permissions ← Contacts ← Allow",
-  "DDL#046":"💬 «زمان بھائی کو پوسٹر بھیجیں» پھر پہلے والا: پوسٹر کاپی ہو کر زمان کی چیٹ کھلتی ہے — چیٹ میں دبا کر Paste (کی بورڈ پر پوسٹر بھی) ← Send؛ ↗️ شیئر الگ بٹن",
-  "DDL#045":"📤 «زمان بھائی کو پوسٹر بھیجیں» = پوسٹر کے ساتھ شیئر پٹی (اوپر قطار میں زمان کی چیٹ، یا WhatsApp ← زمان) — پوسٹر تصویر بن کر چیٹ میں لگ کر آتا ہے؛ «💬 صرف چیٹ کھولیں» بغیر پوسٹر؛ 📇 فون بک دوسرے طریقے سے بھی",
-  "DDL#044":"📱 پوسٹر پر «واٹس ایپ (سادہ) / واٹس ایپ بزنس» اور «نمبر 1 / نمبر 2» ہمیشہ نظر آتے ہیں — نمبر ابھی نہ لگا ہو تب بھی",
-  "DDL#043":"✏️ پوسٹر والے صفحے پر ہی «نمبر بدلیں»: دونوں موبائل نمبر لکھیں / بدلیں، 📇 فون بک سے لیں، ✕ سے مٹائیں — کھاتے میں جانے کی ضرورت نہیں",
-  "DDL#042":"📱 ہر کھاتے میں دو موبائل نمبر صاف لکھے: «موبائل نمبر 1 / 2»؛ پوسٹر پر نمبر اور واٹس ایپ (سادہ / بزنس) چنیں — سبز بٹن اسی کی چیٹ کھولتا ہے",
-  "DDL#041":"💬 «زمان بھائی کو پوسٹر بھیجیں» اب سیدھا زمان بھائی کی واٹس ایپ چیٹ کھولتا ہے (پوسٹر کاپی — لکھنے کی جگہ دبا کر Paste ← Send)؛ سب ایپس والی شیئر پٹی صرف «↗️ شیئر» بٹن سے",
-  "DDL#040":"📤 پوسٹر بھیجنا پھر پرانے طریقے پر: سبز بٹن ← واٹس ایپ ← زمان کی چیٹ چنیں ← Send؛ پوسٹر تیار نہ ہو تو «تیار — اب بھیجیں» کا انتظار (اب نیچے ڈاؤن لوڈ والی پٹی نہیں آتی)",
-  "DDL#039":"🔧 پوسٹر پھر وہیں پہنچتا ہے: مرکزی سبز بٹن واپس شیئر پر (واٹس ایپ چنیں ← زمان کی چیٹ، پوسٹر خود لگ کر آتا ہے) — جو پہلے چلتا تھا؛ «💬 چیٹ کھولیں» الگ بٹن (چنے ہوئے نمبر / سادہ یا بزنس واٹس ایپ کی چیٹ، پوسٹر کاپی ہو کر)؛ شیئر ناکام ہو تو خرابی کا نام دکھتا ہے",
-  "DDL#038":"📤 پوسٹر بھیجنا پکا: صرف پوسٹر ہی جائے (پینل / بٹن کبھی نہیں)؛ پوسٹر کو ٹچ کریں تو صاف فل اسکرین پوسٹر کھلتا ہے (اسکرین شاٹ لیں تو بھی صرف پوسٹر)؛ بھیجنے کے بٹن دہرے ٹچ سے دو بار نہیں چلتے",
-  "DDL#037":"🚀 اپڈیٹ تیز اور نظر آنے والی: ورژن بڑا اور صاف؛ اپڈیٹ آتے ہی اوپر پٹی 0→100٪ پھر «پرانا ← نیا + کیا بدلا» (MCS جیسا نظام)۔ پوسٹر: ایڈٹ پینل بند/کھلنے والا (ڈیزائن غلطی سے نہیں بگڑتا)، 💾 سیو سامنے، دو نمبر + سادہ/بزنس واٹس ایپ کا انتخاب اور زمان کی اپنی چیٹ سیدھی کھلتی ہے",
-  "DDL#036":"🆕 پوسٹر ایڈیٹر: ہر لفظ / لائن / ڈبے کا فونٹ، سائز، رنگ، پس منظر، بارڈر اور جگہ"
-};
-const UPDATE_NOTE=UPDATE_NOTES[APP_VERSION]||'';
+const APP_VERSION="DDL#052";
+const UPDATE_NOTE='↩️ DDL#052: مالک کے حکم سے ایپ پھر DDL#035 والی (پوسٹر کاپی ہو کر زمان کی چیٹ — ایک ٹچ)؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -1248,64 +1172,23 @@ const MAX_PEOPLE=10;
 })();
 
 document.getElementById('versionTag').textContent=APP_VERSION;
-/* ورژن پر 5 بار تیزی سے ٹچ: اپڈیٹ کی پٹی / پرچی دکھانا ⇄ خاموش (گاہک کے فون کے لیے) */
-let _vt=0,_vtT=0;
-function verTap(){
-  const n=Date.now(); _vt = (n-_vtT<900)? _vt+1 : 1; _vtT=n;
-  if(_vt>=5){ _vt=0; let quiet=false; try{ quiet=localStorage.getItem('ddlUpdQuiet')==='1'; localStorage.setItem('ddlUpdQuiet', quiet?'0':'1'); }catch(e){}
-    toast(quiet ? '🔔 اپڈیٹ کی پٹی اور پرچی اب دکھے گی (ایپ دوبارہ کھولیں)' : '🔕 اپڈیٹ خاموشی سے لگے گی — پٹی / پرچی نہیں (ایپ دوبارہ کھولیں)'); }
-}
 /* یکساں اپڈیٹ نظام (AIO، فروٹ/سبزی منڈی، مکتبہ وغیرہ جیسا): نیا ورژن اترے تو ریت گھڑی والا کارڈ،
    ایپ تازہ ہو کر کھلے تو «اپڈیٹ مکمل»: پرانا ورژن → نیا ورژن + ایک لائن کہ کیا بدلا (UPDATE_NOTE) */
-/* ===== اپڈیٹ نظام (My City Shines جیسا): تیز جانچ + پٹی + ری لوڈ + «اپڈیٹ مکمل» ===== */
-function showUpdateBar(){ if(!AppUpd.isWaiting()) AppUpd.waiting(); updSyncShield(); }
-function hideUpdateBar(){ try{ AppUpd.hideWaiting(); }catch(e){} }
-/* کوئی فارم / پوسٹر کھلا ہو تو اسے نہ چھیڑیں — بند ہو جائے، پھر اپڈیٹ لگے */
-function updSyncShield(){
-  if(!AppUpd.isWaiting()) return;
-  const formOpen=!!document.querySelector('.overlay.show');
-  AppUpd.waiting(formOpen?'پہلے کھلا ہوا فارم محفوظ یا بند کر لیں — پھر اپڈیٹ خود لگ جائے گی':'',formOpen);
-  if(formOpen) setTimeout(updSyncShield,4000);
-}
 if('serviceWorker' in navigator){
-  const hadController=!!navigator.serviceWorker.controller;
-  let swReloading=false;
-  function reloadWhenSafe(){
-    if(swReloading) return;
-    if(Date.now()-(window.__ddlSharing||0)<120000){ setTimeout(reloadWhenSafe,5000); return; }   /* DDL#040: شیئر / واٹس ایپ کے دوران ری لوڈ نہیں */
-    if(document.querySelector('.overlay.show')){ updSyncShield(); setTimeout(reloadWhenSafe,2000); return; }
-    try{
-      const ae=document.activeElement, typing=ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName), busy=Date.now()-(window.__u509touch||0)<6000;
-      if(document.visibilityState==='visible' && (typing||busy)){ setTimeout(reloadWhenSafe,1500); return; }   /* کچھ لکھ رہے ہوں یا ابھی ابھی اسکرین چھوئی ہو تو رکیں؛ ایپ پیچھے جائے تو فوراً */
-    }catch(e){}
-    swReloading=true;
-    location.reload();
-  }
-  ['pointerdown','keydown','scroll'].forEach(ev=>window.addEventListener(ev,()=>{ window.__u509touch=Date.now(); },{passive:true,capture:true}));
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden' && AppUpd.isWaiting()) reloadWhenSafe(); });
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    const barOn=AppUpd.isWaiting();
-    if(!hadController && !barOn) return;   /* پہلی انسٹال — ری لوڈ نہیں */
-    showUpdateBar();
-    setTimeout(reloadWhenSafe,300);
-  });
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
-      /* تیز جانچ: کھلتے ہی، نیٹ آتے ہی، ایپ سامنے آتے ہی اور ہر 20 سیکنڈ */
-      let lastChk=0;
-      const chk=()=>{ if(document.visibilityState==='visible' && navigator.onLine && Date.now()-lastChk>4000){ lastChk=Date.now(); reg.update().catch(()=>{}); } };
-      chk(); window.addEventListener('online',chk); window.addEventListener('focus',chk); window.addEventListener('pageshow',chk);
-      /* نیا ورژن اترنا شروع ہوتے ہی پٹی؛ ڈاؤن لوڈ ناکام ہو تو پٹی ہٹ جائے */
-      const watch=(w)=>{
-        if(!w || !navigator.serviceWorker.controller) return;   /* پہلی انسٹال، اپڈیٹ نہیں */
-        showUpdateBar();
-        w.addEventListener('statechange',()=>{ if(w.state==='redundant') hideUpdateBar(); });
-      };
-      if(reg.installing) watch(reg.installing);
-      reg.addEventListener('updatefound',()=>watch(reg.installing));
-      document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') chk(); });
-      setInterval(chk,20000);
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{
+        if(navigator.serviceWorker.controller){ try{ if(!AppUpd.isWaiting()) AppUpd.waiting(); }catch(e){} }
+      });
+      setInterval(()=>{ reg.update().catch(()=>{}); }, 60*1000);
     }).catch(()=>{});
+  });
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(refreshing) return; refreshing=true;
+    const busy=()=>{ const a=document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+    const tryReload=()=>{ if(busy()){ setTimeout(tryReload,1500); return; } location.reload(); };
+    tryReload();
   });
 }
 (function(){
@@ -1334,7 +1217,7 @@ function pad(n){return String(n).padStart(2,'0');}
 function fmt(n){return (Math.round((n||0)*100)/100).toLocaleString('en-US');}
 function uid(){return 'p_'+Date.now()+'_'+Math.floor(Math.random()*10000);}
 
-function toast(msg,ms){
+function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
   clearTimeout(t._timer);
@@ -1552,7 +1435,6 @@ function openPersonModal(id){
   document.getElementById('perUnit').value = p ? p.unit : 'لیٹر';
   document.getElementById('perRate').value = p ? (p.rate||'') : '';
   document.getElementById('perPhone').value = p ? (p.phone||'') : '';
-  document.getElementById('perPhone2').value = p ? (p.phone2||'') : '';
   selectedEmoji = p ? (p.emoji||EMOJIS[0]) : EMOJIS[0];
   document.getElementById('deletePersonBtn').style.display = p ? 'block':'none';
   document.getElementById('openingBtn').style.display = (p && currentPersonId) ? 'block':'none';
@@ -1577,14 +1459,13 @@ function savePerson(){
   const unit=document.getElementById('perUnit').value;
   const rate=parseFloat(document.getElementById('perRate').value)||0;
   const phone=document.getElementById('perPhone').value.trim();
-  const phone2=document.getElementById('perPhone2').value.trim();
   let people=loadPeople();
   if(editingPersonId){
     const idx=people.findIndex(p=>p.id===editingPersonId);
-    if(idx>-1) people[idx]={...people[idx],name,unit,rate,phone,phone2,emoji:selectedEmoji};
+    if(idx>-1) people[idx]={...people[idx],name,unit,rate,phone,emoji:selectedEmoji};
   } else {
     if(people.length>=MAX_PEOPLE){ toast('زیادہ سے زیادہ '+MAX_PEOPLE+' کھاتے بن سکتے ہیں'); return; }
-    people.push({id:uid(),name,unit,rate,phone,phone2,emoji:selectedEmoji});
+    people.push({id:uid(),name,unit,rate,phone,emoji:selectedEmoji});
   }
   savePeople(people);
   closePersonModal();
@@ -2266,7 +2147,7 @@ let posterBlob=null, posterName='';
 let posterHighlight=null;
 /* آئندہ حاضری کی تاریخ میں ہاتھ سے آگے/پیچھے (صرف اسی پوسٹر کے لیے) */
 let posterShift=0;
-/* ===== (DDL#036) پوسٹر ایڈیٹر — ہر لفظ / لائن / ڈبے کا فونٹ، سائز، موٹائی، رنگ، پس منظر اور بارڈر؛ ہر تبدیلی فوراً پوسٹر پر ===== */
+/* ===== (DDL#035) پوسٹر ایڈیٹر — ہر لفظ / لائن / ڈبے کا فونٹ، سائز، موٹائی، رنگ، پس منظر اور بارڈر؛ ہر تبدیلی فوراً پوسٹر پر ===== */
 const PFONTS=[
   {id:'noori',name:'نوری نستعلیق',fam:'Noori'},
   {id:'ksh',name:'نوری کشیدہ',fam:'NooriKasheeda'},
@@ -2333,7 +2214,7 @@ function prow(ctx,box,lid,parts,x,align,o){
   const mk=k=>{ info.forEach(n=>{ n.fs=Math.round(n.size*k); ctx.font=(n.b.b?'bold ':'')+n.fs+'px '+n.fam; n.w=ctx.measureText(n.pt.t).width; }); return info.reduce((s,n)=>s+n.w,0)+gap*(info.length-1); };
   let k=1, total=mk(1);
   if(o.fit && !userSc){ while(total>o.fit && k>0.5){ k-=0.04; total=mk(k); } }
-  const ldx=L.dx||0, ldy=L.dy||0;   /* (DDL#036) لائن کی جگہ کی تبدیلی */
+  const ldx=L.dx||0, ldy=L.dy||0;   /* (DDL#035) لائن کی جگہ کی تبدیلی */
   const right=(align==='right'? x : align==='left'? x+total : x+total/2)+ldx, left=right-total;
   const yy=parts[0].y+ldy, mf=Math.max.apply(null,info.map(n=>n.fs));
   const top=yy-mf*.95, bot=yy+mf*.38;
@@ -2403,8 +2284,7 @@ function imgMap(e){
   return {r:r,s:s,ox:ox,oy:oy,px:e?(e.clientX-r.left-ox)/s:0,py:e?(e.clientY-r.top-oy)/s:0};
 }
 function pvTap(e){
-  if(posterMsg) return;
-  if(!edOpen){ openClean(); return; }   /* پینل بند: ٹچ سے کچھ بدلتا نہیں — صرف صاف پوسٹر کھلتا ہے */ const m=imgMap(e); if(!m) return;
+  if(posterMsg) return; const m=imgMap(e); if(!m) return;
   const tol=26; let best=null, ba=1e15;
   pWords().forEach(h=>{ const r=h.r; if(m.px>=r[0]-tol&&m.px<=r[2]+tol&&m.py>=r[1]-tol&&m.py<=r[3]+tol){
     const inside=m.px>=r[0]&&m.px<=r[2]&&m.py>=r[1]&&m.py<=r[3], a=(r[2]-r[0])*(r[3]-r[1])*(inside?1:60); if(a<ba){ ba=a; best=h; } } });
@@ -2415,7 +2295,7 @@ function pvTap(e){
 }
 function lineText(l){ return pWords().filter(h=>h.line===l).map(h=>h.t).join(' '); }
 function edPos(){
-  const sb=document.getElementById('selBox'), m=imgMap(); if(!sb||!m||posterMsg||!edOpen){ if(sb) sb.style.display='none'; return; }
+  const sb=document.getElementById('selBox'), m=imgMap(); if(!sb||!m||posterMsg){ if(sb) sb.style.display='none'; return; }
   let r=null;
   if(PSEL.scope==='w'){ const h=pFind(PSEL.line,PSEL.idx); r=h&&h.r; }
   else if(PSEL.scope==='l'){ const h=PHITS.find(x=>x.k==='l'&&x.line===PSEL.line); r=h&&h.r; }
@@ -2425,18 +2305,6 @@ function edPos(){
   sb.style.display='block'; sb.style.left=(im.offsetLeft+m.ox+r[0]*m.s-p)+'px'; sb.style.top=(im.offsetTop+m.oy+r[1]*m.s-p)+'px';
   sb.style.width=((r[2]-r[0])*m.s+2*p)+'px'; sb.style.height=((r[3]-r[1])*m.s+2*p)+'px';
 }
-/* ---- ایڈٹ پینل کھولنا / بند کرنا (ہر بار پوسٹر کھلے تو بند ہی ہوتا ہے تاکہ ڈیزائن غلطی سے نہ بگڑے) ---- */
-let edOpen=false;
-function setEd(on){
-  edOpen=!!on && !posterMsg;
-  document.getElementById('edDock').style.display = edOpen ? '' : 'none';
-  const m=document.querySelector('#posterOverlay .pmodal'); if(m) m.classList.toggle('ed-closed',!edOpen);
-  const b=document.getElementById('edToggle'); if(b){ b.textContent = edOpen ? '✖ پینل بند' : '✏️ ایڈٹ پینل'; b.classList.toggle('on',edOpen); }
-  if(edOpen){ if(!(PSEL.line && pFind(PSEL.line,PSEL.idx))) selWord('rd',1); else edRender(true); }
-  else { const sb=document.getElementById('selBox'); if(sb) sb.style.display='none'; }
-  setTimeout(edPos,60);
-}
-function toggleEd(){ setEd(!edOpen); }
 /* ---- ایڈیٹر کا ڈھانچہ ---- */
 function edTab(t){
   if(t==='bd') PSEL.scope='b';
@@ -2448,7 +2316,7 @@ function edSet(k,v){ pstSet(k,v); }
 function edSz(d){ const c=Math.round((pstGet('sc')||1)*100)/100; pstSet('sc',Math.max(.3,Math.min(4,Math.round((c+d)*100)/100))); }
 function edSzSlide(v){ const e=document.getElementById('szVal'); if(e) e.textContent=v+'%'; pstSet('sc',v/100,true); }
 function edWt(d){ const c=pstGet('wt'); const base=c==null? (PDEFW[PSEL.line]||0) : c; pstSet('wt',Math.max(0,Math.min(4,base+d))); }
-/* ===== (DDL#036) جگہ بدلنا — چار تیر؛ دبا کر رکھیں تو مسلسل چلتا ہے ===== */
+/* ===== (DDL#035) جگہ بدلنا — چار تیر؛ دبا کر رکھیں تو مسلسل چلتا ہے ===== */
 let MSTEP=20, _mvT=0, _mvI=0;
 function mvOK(){ return PSEL.scope!=='b' && !!PSEL.line; }
 function mvVal(){ const o=pcur(false); return 'افقی \u2066'+(o.dx||0)+'\u2069 | عمودی \u2066'+(o.dy||0)+'\u2069'; }
@@ -2563,7 +2431,7 @@ function edStrip(){
   Array.prototype.forEach.call(d.querySelectorAll('.ed-row'),(e,i)=>{ if(sl[i]) e.scrollLeft=sl[i]; }); document.getElementById('edStrip').scrollTop=st;
 }
 function edRender(full){
-  const dock=document.getElementById('edDock'); if(!dock||posterMsg||!edOpen) return;
+  const dock=document.getElementById('edDock'); if(!dock||posterMsg) return;
   const sc=PSEL.scope; let txt;
   if(sc==='b') txt='🟦 ڈبہ: '+(BOXN[PSEL.box]||'');
   else if(sc==='l') txt='📏 لائن: '+lineText(PSEL.line);
@@ -3027,8 +2895,7 @@ function refreshPoster(){
 
 async function openPoster(autoSend,msg){
   posterMsg=msg||null;
-  setEd(false);
-  document.getElementById('edToggle').style.display = posterMsg ? 'none' : '';
+  document.getElementById('edDock').style.display = posterMsg ? 'none' : '';
   document.getElementById('posterImg').onload=edPos;
   document.getElementById('msgCtl').style.display = posterMsg ? '' : 'none';
   renderMsgCtl();
@@ -3039,13 +2906,14 @@ async function openPoster(autoSend,msg){
   posterShift=0;
   renderGapRow();
   renderNextShow();
-  
+  document.getElementById('waMainBtn').textContent = num ? ('📤 '+p.name+' کو بھیجیں') : '📤 پوسٹر واٹس ایپ پر بھیجیں';
   document.getElementById('chatHint').style.display = num ? '' : 'none';
-  renderSendSel();
+  document.getElementById('shareBtn2').style.display = num ? '' : 'none';
   posterBlob=null;
   // پوسٹر پہلے یہیں دکھے؛ رنگ/لکھائی بدل کر نیچے والے بٹن سے بھیجیں (خود سے واٹس ایپ نہیں کھلتا)
   openBox('posterOverlay');
   await refreshPoster();
+  if(!posterMsg){ if(PSEL.line && pFind(PSEL.line,PSEL.idx)) edRender(true); else selWord('rd',1); }
 }
 
 /* ---- محفوظ نمبر کی اپنی چیٹ میں پوسٹر ----
@@ -3064,113 +2932,30 @@ function dataUrlToBlob(u){
   for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i);
   return new Blob([a],{type:'image/png'});
 }
-/* ---- (DDL#036) بھیجنے کا پکا نظام ----
-   پوسٹر کلپ بورڈ میں کاپی ہوتا ہے (ٹچ کی اجازت قائم رکھ کر) اور پھر چنے ہوئے نمبر کی چیٹ
-   چنی ہوئی ایپ (واٹس ایپ یا واٹس ایپ بزنس) میں براہِ راست کھلتی ہے۔ وہاں Paste کر کے بھیجیں۔ */
-function personNums(p){ return [waNumber(p&&p.phone), waNumber(p&&p.phone2)]; }
-function getSendSel(){
-  const p=getPerson(currentPersonId), n=personNums(p);
-  let i=(p&&p.sendNum)|0; if(!n[i]) i=n[0]?0:(n[1]?1:0);
-  const app=(p&&p.sendApp)==='biz'?'biz':'wa';
-  return {p:p,nums:n,i:i,num:n[i]||'',app:app};
-}
-function renderSendSel(){
-  const S=getSendSel(), box=document.getElementById('sendSel'), has=S.nums[0]||S.nums[1];
-  const btn=document.getElementById('waMainBtn');
-  const nm=(S.p&&S.p.name)||'';
-  btn.textContent = nm ? ('📤 '+nm+' کو پوسٹر بھیجیں') : '📤 پوسٹر واٹس ایپ پر بھیجیں';   /* DDL#041: نام والا بٹن = سیدھا اسی کی چیٹ */
-  const cb=document.getElementById('shareBtn2'); if(cb) cb.style.display = has ? '' : 'none';   /* «↗️ شیئر» = سب ایپس والی پٹی (صرف اسی بٹن سے) */
-  box.style.display='';   /* DDL#043: نمبر نہ ہو تب بھی — یہیں سے لگا سکیں */
-  const eb=document.getElementById('ssEdBtn'); if(eb) eb.textContent = has ? '✏️ نمبر بدلیں / فون بک سے لیں' : '➕ موبائل نمبر لگائیں (فون بک سے بھی)';
-  const apps='<button type="button" class="ss-chip'+(S.app==='wa'?' on':'')+'" onclick="pickSendApp(\'wa\')">واٹس ایپ (سادہ)</button>'+
-    '<button type="button" class="ss-chip biz'+(S.app==='biz'?' on':'')+'" onclick="pickSendApp(\'biz\')">واٹس ایپ بزنس</button>';
-  document.getElementById('ssApps').innerHTML=apps;   /* DDL#044: «سادہ / بزنس» ہمیشہ نظر آئیں (نمبر نہ ہو تب بھی) */
-  if(!has){ document.getElementById('ssNums').innerHTML='<span class="ss-chip" style="opacity:.6">نمبر 1 · —</span><span class="ss-chip" style="opacity:.6">نمبر 2 · —</span>'; return; }
-  const raw=[S.p.phone,S.p.phone2];
-  let h='';
-  [0,1].forEach(k=>{ if(S.nums[k]) h+='<button type="button" class="ss-chip'+(k===S.i?' on':'')+'" onclick="pickSendNum('+k+')">نمبر '+(k+1)+' · <span dir="ltr">'+String(raw[k]).replace(/[<>&]/g,'')+'</span></button>'; });
-  document.getElementById('ssNums').innerHTML=h;
-  document.getElementById('ssApps').innerHTML=
-    '<button type="button" class="ss-chip'+(S.app==='wa'?' on':'')+'" onclick="pickSendApp(\'wa\')">واٹس ایپ (سادہ)</button>'+
-    '<button type="button" class="ss-chip biz'+(S.app==='biz'?' on':'')+'" onclick="pickSendApp(\'biz\')">واٹس ایپ بزنس</button>';
-}
-function savePersonPref(k,v){
-  const people=loadPeople(), i=people.findIndex(x=>x.id===currentPersonId);
-  if(i<0) return; people[i][k]=v; savePeople(people); renderSendSel();
-}
-function pickSendNum(i){ savePersonPref('sendNum',i); }
-/* DDL#043 (مالک کا حکم): پوسٹر پر ہی دونوں نمبر بدلیں / فون بک سے لیں / مٹائیں — کھاتے میں جائے بغیر (وہی phone / phone2) */
-function ssEdOpen(){ const p=getPerson(currentPersonId)||{}; document.getElementById('seP1').value=p.phone||''; document.getElementById('seP2').value=p.phone2||''; document.getElementById('ssEdit').classList.add('on'); }
-function ssEdClose(){ document.getElementById('ssEdit').classList.remove('on'); }
-function ssClr(k){ const e=document.getElementById('seP'+k); e.value=''; e.focus(); }
-/* DDL#048: 📇 = Chrome کا Contact Picker (ایک ہی کوشش، انگلی کے لمس پر)؛ نہ کھلے تو پیلا ڈبہ: «📒 فون بک کھولیں»
-   (فون کی Contacts ایپ) → نمبر Copy → واپس آتے ہی خود لگ جائے؛ 📋 = کاپی شدہ نمبر خانے میں */
-let ssPend=0;
-function ssNorm(t){ let d=String(t||'').replace(/[^\d+]/g,''); if(/^\+?92\d{10}$/.test(d)) d='0'+d.replace(/^\+?92/,''); return d; }
-function ssFind(t){ const m=String(t||'').replace(/[\s\-()]/g,'').match(/(\+?92|0)3\d{9}/); return m?ssNorm(m[0]):''; }
-async function ssPaste(k,quiet){
-  const inp=document.getElementById('seP'+k);
-  try{ inp.focus(); }catch(x){}   /* DDL#049: پہلے خانہ کھلے — کی بورڈ پر کاپی والا نمبر خود نظر آتا ہے */
-  try{ const t=await Promise.race([navigator.clipboard.readText(), new Promise((_,j)=>setTimeout(()=>j(new Error('t')),1500))]); const d=ssFind(t);
-    if(d){ document.getElementById('seP'+k).value=d; document.getElementById('seAlt').classList.remove('on'); toast('✅ نمبر لگ گیا — اب ✅ محفوظ کریں'); return true; }
-    if(!quiet) toast('📋 ابھی کوئی نمبر کاپی نہیں ہوا — فون بک میں نمبر پر انگلی دبا کر رکھیں ← Copy',5000);
-  }catch(e){ if(!quiet) toast('📋 کی بورڈ کے اوپر کاپی والا نمبر دبائیں، یا خانے میں انگلی دبا کر Paste',5000); }
-  try{ document.getElementById('seP'+k).focus(); }catch(x){}
-  return false;
-}
-function ssAlt(k,why){ ssPend=k; document.getElementById('seAltTx').innerHTML='📇 فون بک یہاں سے سیدھی نہیں کھلی — یوں کریں:<br>1️⃣ نیچے نیلا بٹن دبائیں، فون بک کھلے گی<br>2️⃣ رابطہ کھولیں<br>3️⃣ نمبر پر <b>انگلی دبا کر رکھیں</b> (صرف چھوئیں نہیں — ورنہ کال لگ جاتی ہے) ← <b>Copy</b><br>4️⃣ واپس آئیں — نمبر خود لگ جائے گا، ورنہ 📋 دبائیں'; document.getElementById('seAlt').classList.add('on'); }
-function ssAltGo(){ window.__ddlSharing=Date.now(); }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && ssPend && document.getElementById('seAlt').classList.contains('on')){ const k=ssPend; setTimeout(()=>ssPaste(k,true),400); } });
-async function ssPick(k){
-  if(!(navigator.contacts && navigator.contacts.select)){ ssAlt(k,''); return; }
-  try{
-    let pr=['tel']; try{ const sp=await navigator.contacts.getProperties(); if(sp&&sp.includes('name')) pr=['name','tel']; }catch(x){}
-    const r=await navigator.contacts.select(pr,{multiple:false});
-    const c=r&&r[0]; if(!c) return;
-    const tels=(c.tel||[]).map(t=>String(t).trim()).filter(Boolean); if(!tels.length){ toast('اس رابطے میں نمبر نہیں'); return; }
-    let t=tels[0]; if(tels.length>1){ const ch=prompt('کون سا نمبر؟\n'+tels.map((x,i)=>(i+1)+') '+x).join('\n'),'1'); const i=parseInt(ch,10)-1; if(!(i>=0&&i<tels.length)) return; t=tels[i]; }
-    document.getElementById('seP'+k).value=ssNorm(t);
-  }catch(e){ if(e&&e.name==='AbortError') return; ssAlt(k,(e&&(e.message||e.name))||''); }
-}
-function ssEdSave(){
-  const a=document.getElementById('seP1').value.trim(), b=document.getElementById('seP2').value.trim();
-  for(const v of [a,b]){ if(v && !waNumber(v)){ toast('نمبر درست نہیں: '+v); return; } }
-  const people=loadPeople(), i=people.findIndex(x=>x.id===currentPersonId); if(i<0) return;
-  people[i].phone=a||b; people[i].phone2=a?b:'';   /* نمبر 1 خالی ہو تو نمبر 2 اوپر آ جائے */
-  if(!waNumber(people[i].phone2) && people[i].sendNum===1) people[i].sendNum=0;
-  savePeople(people); try{ dataChanged(); }catch(e){}
-  ssEdClose(); renderSendSel(); toast('✅ نمبر محفوظ — '+(people[i].name||''));
-}
-function pickSendApp(a){ savePersonPref('sendApp',a); }
-function openWaChat(num,app){
-  const web='https://wa.me/'+num;
-  if(/Android/i.test(navigator.userAgent)){
-    const pkg=app==='biz'?'com.whatsapp.w4b':'com.whatsapp';
-    location.href='intent://send?phone='+num+'#Intent;scheme=whatsapp;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(web)+';end';
-  } else {
-    location.href='whatsapp://send?phone='+num;
-    setTimeout(()=>{ if(!document.hidden) window.open(web,'_blank'); },1500);
-  }
-}
-async function openChatWithPoster(num,app){
-  /* DDL#046 (مالک کا حکم): DDL#035 والا چلتا ہوا طریقہ ہوبہو — پوسٹر کاپی (دو کوششیں، window.focus)، 700ms، پھر whatsapp://send
-     (بزنس ہو تو اسی کا پیکج)؛ کاپی نہ ہو تو شیئر پٹی۔ چیٹ میں کی بورڈ پر کاپی شدہ پوسٹر / Paste سے ایک ٹچ میں */
+async function openChatWithPoster(num){
+  /* (DDL#035) پوسٹر تازہ بنے، کلپ بورڈ میں کاپی ہو (ضرورت پر دوبارہ کوشش)، تب چیٹ کھلے۔
+     کاپی نہ ہو تو خرابی کا نام دکھے اور شیئر کھل جائے — خالی چیٹ نہ کھلے */
   let err='', ok=false;
   try{ window.focus(); }catch(e){}
-  try{ await refreshPoster(); }catch(e){ err='PosterBuild'; }   /* DDL#050: DDL#035 کی طرح ہر بار تازہ پوسٹر بن کر کاپی (نیا کلپ — کی بورڈ پر نیا دکھے) */
-  window.__ddlSharing=Date.now();
+  try{ await refreshPoster(); }catch(e){ err='PosterBuild'; }
   for(let i=0;i<2 && !ok && posterBlob;i++){
     try{
       if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) throw {name:'NoClipboard'};
       await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]);
       ok=true; err='';
-    }catch(e){ err=(e&&e.name)||'Error'; try{ window.focus(); }catch(x){} await new Promise(r=>setTimeout(r,250)); }
+    }catch(e){
+      err=(e&&e.name)||'Error';
+      try{ window.focus(); }catch(x){}
+      await new Promise(r=>setTimeout(r,250));
+    }
   }
-  if(!ok){ toast('کاپی نہ ہو سکی ('+(err||'?')+') — شیئر کھل رہا ہے', 4000); await sendPoster(); return; }
-  toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں', 4000);
+  if(!ok){
+    toast('کاپی نہ ہو سکی ('+(err||'?')+') — شیئر کھل رہا ہے');
+    await sendPoster();
+    return;
+  }
+  toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں');
   await new Promise(r=>setTimeout(r,700));
-  window.__ddlSharing=Date.now();
-  if(app==='biz'){ openWaChat(num,'biz'); return; }
   const appUrl='whatsapp://send?phone='+num, webUrl='https://wa.me/'+num;
   let left=false; const onHide=()=>{ if(document.hidden) left=true; };
   document.addEventListener('visibilitychange',onHide);
@@ -3180,63 +2965,21 @@ async function openChatWithPoster(num,app){
     if(!left && !document.hidden){ const a=document.createElement('a'); a.href=webUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   },1500);
 }
-/* دہرے ٹچ کی روک — ایک بھیجنا چل رہا ہو تو دوسرا ٹچ نظر انداز (پہلے دو بار تصویر جا سکتی تھی) */
-let _sendBusy=false;
-async function sendGuard(fn){
-  if(_sendBusy) return; _sendBusy=true;
-  try{ await fn(); }catch(e){}
-  setTimeout(()=>{ _sendBusy=false; },1500);
+function sendMain(){
+  const p=getPerson(currentPersonId), num=waNumber(p&&p.phone);
+  if(num) openChatWithPoster(num); else sendPoster();
 }
-/* مرکزی بٹن: شیئر شیٹ — صرف پوسٹر کی تصویر؛ واٹس ایپ چنیں، پھر اس نام کی چیٹ، پوسٹر خود لگ کر آتا ہے (یہی راستہ پہلے چلتا تھا) */
-/* DDL#040: شیئر صرف تیار پوسٹر سے — ٹچ کے اندر پوسٹر بننے کا انتظار نہیں (انتظار میں فون کی اجازت ختم ہو کر شیئر کی جگہ ڈاؤن لوڈ کی پٹی آتی تھی) */
-function sendShare(){
-  const p=getPerson(currentPersonId);
-  if(!posterBlob || _rp){ toast('⏳ پوسٹر تیار ہو رہا ہے — ایک لمحہ بعد دوبارہ دبائیں'); waReadyFlash(); return; }
-  if(p&&p.name&&canShareFile()) toast('واٹس ایپ چنیں، پھر «'+p.name+'» کی چیٹ');
-  sendGuard(()=>sendPoster());
-}
-function waReadyFlash(){
-  const b=document.getElementById('waMainBtn'); if(!b) return;
-  if(!b._t) b._t=b.textContent; b.textContent='⏳ پوسٹر تیار ہو رہا ہے…'; b.disabled=true;
-  const done=()=>{ b.disabled=false; b.textContent='✅ تیار — اب بھیجیں'; setTimeout(()=>{ try{ renderSendSel(); }catch(e){ b.textContent=b._t; } },4000); };
-  (_rp||Promise.resolve()).then(()=>{ if(posterBlob) done(); else refreshPoster().then(done,done); },done);
-}
-/* DDL#041 (مالک کا حکم): نام والا سبز بٹن = سیدھا اسی کی واٹس ایپ چیٹ (پوسٹر کاپی — چیٹ میں دبا کر رکھیں ← Paste)؛ عام شیئر پٹی صرف «↗️ شیئر» سے */
-/* DDL#045 (مالک کا حکم — «پوسٹر چیٹ میں پہنچے»): ویب ایپ کسی خاص واٹس ایپ چیٹ میں خود تصویر نہیں لگا سکتی (واٹس ایپ کا لنک صرف لکھائی لیتا ہے)؛
-   پوسٹر صرف شیئر پٹی سے ہی تصویر بن کر جاتا ہے — اس لیے نام والا سبز بٹن = پوسٹر کے ساتھ شیئر پٹی (اوپر کی قطار میں اسی بندے کی چیٹ، یا WhatsApp ← اس کی چیٹ)۔
-   کلپ بورڈ + چیٹ کھولنا (DDL#041) ناکام: چیٹ کھلتی تھی، پوسٹر نہیں آتا تھا — دوبارہ مرکزی نہ بنائیں۔ «💬 چیٹ کھولیں» صرف بات کرنے کے لیے (بغیر پوسٹر) */
-function sendMain(){   /* DDL#046: نام والا بٹن = چیٹ کھلے + پوسٹر پیچھے کاپی (DDL#035 جیسا)؛ نمبر نہ ہو تو شیئر */
-  const S=getSendSel();
-  if(!S.num){ sendShare(); return; }
-  sendGuard(()=>openChatWithPoster(S.num,S.app));   /* DDL#050: DDL#035 جیسا — «تیار ہو رہا ہے» والی روک نہیں، اندر خود تازہ بنتا ہے */
-}
-function sendChatOnly(){ const S=getSendSel(); if(!S.num){ toast('پہلے «✏️ نمبر بدلیں» سے نمبر لگائیں'); return; } openWaChat(S.num,S.app); }   /* DDL#045: بغیر پوسٹر */
-function sendChatOpen(){
-  const S=getSendSel();
-  if(!S.num){ toast('پہلے کھاتے میں واٹس ایپ نمبر لکھیں'); return; }
-  sendGuard(()=>openChatWithPoster(S.num,S.app));
-}
-function openClean(){
-  const im=document.getElementById('posterImg'); if(!im||!im.src) return;
-  document.getElementById('cleanImg').src=im.src;
-  document.getElementById('cleanView').classList.add('on');
-}
-function closeClean(){ document.getElementById('cleanView').classList.remove('on'); }
-function sendChat(){ sendChatOpen(); }
-function closePoster(){ closeClean(); closeBox('posterOverlay'); }
+function closePoster(){ closeBox('posterOverlay'); }
 function shareWhatsApp(){ posterHighlight=null; openPoster(false); }
 function canShareFile(){
   try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]})); }catch(e){ return false; }
 }
 async function sendPoster(auto){
   if(!posterBlob) await refreshPoster();
-  const safeName=String(posterName||'khata.png').replace(/[^A-Za-z0-9._-]+/g,'_').replace(/_+/g,'_').replace(/-_-/g,'-').replace(/-_\./g,'.') || 'khata.png';   /* DDL#040: فائل کا نام صرف انگلش — اردو نام پر بعض فون شیئر رد کرتے ہیں */
-  const file=new File([posterBlob], /\.png$/i.test(safeName)?safeName:safeName+'.png', {type:'image/png'});
+  const file=new File([posterBlob], posterName, {type:'image/png'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
-    window.__ddlSharing=Date.now();   /* شیئر کے دوران اپڈیٹ ری لوڈ نہ ہو */
     try{ await navigator.share({files:[file]}); }   /* صرف پوسٹر — ساتھ کوئی لکھا ہوا پیغام نہیں */
-    catch(e){ if(!auto && e && e.name!=='AbortError') toast('شیئر نہیں کھلا ('+(e.name||'?')+') — «📤 پوسٹر واٹس ایپ پر بھیجیں» دوبارہ دبائیں'); }   /* DDL#040: اب خود ڈاؤن لوڈ نہیں (نیچے والی ڈاؤن لوڈ پٹی) — محفوظ کرنا صرف 💾 سیو سے */
-    window.__ddlSharing=Date.now();
+    catch(e){ if(!auto && e && e.name!=='AbortError') { downloadBlob(posterBlob,posterName); toast('تصویر محفوظ ہو گئی، واٹس ایپ میں بھیج دیں'); } }
   } else {
     downloadBlob(posterBlob,posterName);
     toast('پوسٹر تصویر ڈاؤن لوڈ ہو گئی، واٹس ایپ میں بھیج دیں');
@@ -3426,6 +3169,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#051" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#052" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
