@@ -1129,9 +1129,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#039";
+const APP_VERSION="DDL#040";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#040":"📤 پوسٹر بھیجنا پھر پرانے طریقے پر: سبز بٹن ← واٹس ایپ ← زمان کی چیٹ چنیں ← Send؛ پوسٹر تیار نہ ہو تو «تیار — اب بھیجیں» کا انتظار (اب نیچے ڈاؤن لوڈ والی پٹی نہیں آتی)",
   "DDL#039":"🔧 پوسٹر پھر وہیں پہنچتا ہے: مرکزی سبز بٹن واپس شیئر پر (واٹس ایپ چنیں ← زمان کی چیٹ، پوسٹر خود لگ کر آتا ہے) — جو پہلے چلتا تھا؛ «💬 چیٹ کھولیں» الگ بٹن (چنے ہوئے نمبر / سادہ یا بزنس واٹس ایپ کی چیٹ، پوسٹر کاپی ہو کر)؛ شیئر ناکام ہو تو خرابی کا نام دکھتا ہے",
   "DDL#038":"📤 پوسٹر بھیجنا پکا: صرف پوسٹر ہی جائے (پینل / بٹن کبھی نہیں)؛ پوسٹر کو ٹچ کریں تو صاف فل اسکرین پوسٹر کھلتا ہے (اسکرین شاٹ لیں تو بھی صرف پوسٹر)؛ بھیجنے کے بٹن دہرے ٹچ سے دو بار نہیں چلتے",
   "DDL#037":"🚀 اپڈیٹ تیز اور نظر آنے والی: ورژن بڑا اور صاف؛ اپڈیٹ آتے ہی اوپر پٹی 0→100٪ پھر «پرانا ← نیا + کیا بدلا» (MCS جیسا نظام)۔ پوسٹر: ایڈٹ پینل بند/کھلنے والا (ڈیزائن غلطی سے نہیں بگڑتا)، 💾 سیو سامنے، دو نمبر + سادہ/بزنس واٹس ایپ کا انتخاب اور زمان کی اپنی چیٹ سیدھی کھلتی ہے",
@@ -1239,6 +1240,7 @@ if('serviceWorker' in navigator){
   let swReloading=false;
   function reloadWhenSafe(){
     if(swReloading) return;
+    if(Date.now()-(window.__ddlSharing||0)<120000){ setTimeout(reloadWhenSafe,5000); return; }   /* DDL#040: شیئر / واٹس ایپ کے دوران ری لوڈ نہیں */
     if(document.querySelector('.overlay.show')){ updSyncShield(); setTimeout(reloadWhenSafe,2000); return; }
     try{
       const ae=document.activeElement, typing=ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName), busy=Date.now()-(window.__u509touch||0)<6000;
@@ -3096,10 +3098,18 @@ async function sendGuard(fn){
   setTimeout(()=>{ _sendBusy=false; },1500);
 }
 /* مرکزی بٹن: شیئر شیٹ — صرف پوسٹر کی تصویر؛ واٹس ایپ چنیں، پھر اس نام کی چیٹ، پوسٹر خود لگ کر آتا ہے (یہی راستہ پہلے چلتا تھا) */
+/* DDL#040: شیئر صرف تیار پوسٹر سے — ٹچ کے اندر پوسٹر بننے کا انتظار نہیں (انتظار میں فون کی اجازت ختم ہو کر شیئر کی جگہ ڈاؤن لوڈ کی پٹی آتی تھی) */
 function sendShare(){
   const p=getPerson(currentPersonId);
+  if(!posterBlob || _rp){ toast('⏳ پوسٹر تیار ہو رہا ہے — ایک لمحہ بعد دوبارہ دبائیں'); waReadyFlash(); return; }
   if(p&&p.name&&canShareFile()) toast('واٹس ایپ چنیں، پھر «'+p.name+'» کی چیٹ');
   sendGuard(()=>sendPoster());
+}
+function waReadyFlash(){
+  const b=document.getElementById('waMainBtn'); if(!b) return;
+  if(!b._t) b._t=b.textContent; b.textContent='⏳ پوسٹر تیار ہو رہا ہے…'; b.disabled=true;
+  const done=()=>{ b.disabled=false; b.textContent='✅ تیار — اب بھیجیں'; setTimeout(()=>{ b.textContent=b._t; },4000); };
+  (_rp||Promise.resolve()).then(()=>{ if(posterBlob) done(); else refreshPoster().then(done,done); },done);
 }
 function sendMain(){ sendShare(); }
 /* الگ بٹن: چنے ہوئے نمبر کی چیٹ براہِ راست (سادہ / بزنس)، پوسٹر کلپ بورڈ میں کاپی — چیٹ میں Paste */
@@ -3122,10 +3132,13 @@ function canShareFile(){
 }
 async function sendPoster(auto){
   if(!posterBlob) await refreshPoster();
-  const file=new File([posterBlob], posterName, {type:'image/png'});
+  const safeName=String(posterName||'khata.png').replace(/[^A-Za-z0-9._-]+/g,'_').replace(/_+/g,'_').replace(/-_-/g,'-').replace(/-_\./g,'.') || 'khata.png';   /* DDL#040: فائل کا نام صرف انگلش — اردو نام پر بعض فون شیئر رد کرتے ہیں */
+  const file=new File([posterBlob], /\.png$/i.test(safeName)?safeName:safeName+'.png', {type:'image/png'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
+    window.__ddlSharing=Date.now();   /* شیئر کے دوران اپڈیٹ ری لوڈ نہ ہو */
     try{ await navigator.share({files:[file]}); }   /* صرف پوسٹر — ساتھ کوئی لکھا ہوا پیغام نہیں */
-    catch(e){ if(!auto && e && e.name!=='AbortError') { downloadBlob(posterBlob,posterName); toast('شیئر نہ ہو سکا ('+(e.name||'?')+') — تصویر محفوظ ہو گئی، واٹس ایپ میں بھیج دیں'); } }
+    catch(e){ if(!auto && e && e.name!=='AbortError') toast('شیئر نہیں کھلا ('+(e.name||'?')+') — «📤 پوسٹر واٹس ایپ پر بھیجیں» دوبارہ دبائیں'); }   /* DDL#040: اب خود ڈاؤن لوڈ نہیں (نیچے والی ڈاؤن لوڈ پٹی) — محفوظ کرنا صرف 💾 سیو سے */
+    window.__ddlSharing=Date.now();
   } else {
     downloadBlob(posterBlob,posterName);
     toast('پوسٹر تصویر ڈاؤن لوڈ ہو گئی، واٹس ایپ میں بھیج دیں');
@@ -3315,6 +3328,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#039" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#040" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
