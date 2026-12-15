@@ -1146,9 +1146,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#043";
+const APP_VERSION="DDL#044";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#044":"📱 پوسٹر پر «واٹس ایپ (سادہ) / واٹس ایپ بزنس» اور «نمبر 1 / نمبر 2» ہمیشہ نظر آتے ہیں — نمبر ابھی نہ لگا ہو تب بھی",
   "DDL#043":"✏️ پوسٹر والے صفحے پر ہی «نمبر بدلیں»: دونوں موبائل نمبر لکھیں / بدلیں، 📇 فون بک سے لیں، ✕ سے مٹائیں — کھاتے میں جانے کی ضرورت نہیں",
   "DDL#042":"📱 ہر کھاتے میں دو موبائل نمبر صاف لکھے: «موبائل نمبر 1 / 2»؛ پوسٹر پر نمبر اور واٹس ایپ (سادہ / بزنس) چنیں — سبز بٹن اسی کی چیٹ کھولتا ہے",
   "DDL#041":"💬 «زمان بھائی کو پوسٹر بھیجیں» اب سیدھا زمان بھائی کی واٹس ایپ چیٹ کھولتا ہے (پوسٹر کاپی — لکھنے کی جگہ دبا کر Paste ← Send)؛ سب ایپس والی شیئر پٹی صرف «↗️ شیئر» بٹن سے",
@@ -3070,7 +3071,10 @@ function renderSendSel(){
   const cb=document.getElementById('shareBtn2'); if(cb) cb.style.display = has ? '' : 'none';   /* «↗️ شیئر» = سب ایپس والی پٹی (صرف اسی بٹن سے) */
   box.style.display='';   /* DDL#043: نمبر نہ ہو تب بھی — یہیں سے لگا سکیں */
   const eb=document.getElementById('ssEdBtn'); if(eb) eb.textContent = has ? '✏️ نمبر بدلیں / فون بک سے لیں' : '➕ موبائل نمبر لگائیں (فون بک سے بھی)';
-  if(!has){ document.getElementById('ssNums').innerHTML=''; document.getElementById('ssApps').innerHTML=''; return; }
+  const apps='<button type="button" class="ss-chip'+(S.app==='wa'?' on':'')+'" onclick="pickSendApp(\'wa\')">واٹس ایپ (سادہ)</button>'+
+    '<button type="button" class="ss-chip biz'+(S.app==='biz'?' on':'')+'" onclick="pickSendApp(\'biz\')">واٹس ایپ بزنس</button>';
+  document.getElementById('ssApps').innerHTML=apps;   /* DDL#044: «سادہ / بزنس» ہمیشہ نظر آئیں (نمبر نہ ہو تب بھی) */
+  if(!has){ document.getElementById('ssNums').innerHTML='<span class="ss-chip" style="opacity:.6">نمبر 1 · —</span><span class="ss-chip" style="opacity:.6">نمبر 2 · —</span>'; return; }
   const raw=[S.p.phone,S.p.phone2];
   let h='';
   [0,1].forEach(k=>{ if(S.nums[k]) h+='<button type="button" class="ss-chip'+(k===S.i?' on':'')+'" onclick="pickSendNum('+k+')">نمبر '+(k+1)+' · <span dir="ltr">'+String(raw[k]).replace(/[<>&]/g,'')+'</span></button>'; });
@@ -3375,6 +3379,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#043" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#044" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
