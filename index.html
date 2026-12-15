@@ -928,9 +928,9 @@
     <div class="field-label">معمول کی قیمت فی یونٹ</div>
     <input type="number" id="perRate" placeholder="مثلاً: 180">
 
-    <div class="field-label">واٹس ایپ نمبر (پوسٹر اسی کی چیٹ میں)</div>
+    <div class="field-label">📱 موبائل نمبر 1 (واٹس ایپ — پوسٹر اسی کی چیٹ میں)</div>
     <input type="tel" id="perPhone" placeholder="مثلاً: 03001234567" inputmode="tel" style="direction:ltr;text-align:right">
-    <div class="field-label">دوسرا نمبر (اختیاری — پوسٹر پر آپ چن سکیں گے کس پر بھیجنا ہے)</div>
+    <div class="field-label">📱 موبائل نمبر 2 (اختیاری — نمبر 1 پر واٹس ایپ نہ ہو تو پوسٹر پر یہ چن لیں)</div>
     <input type="tel" id="perPhone2" placeholder="مثلاً: 03211234567" inputmode="tel" style="direction:ltr;text-align:right">
 
 
@@ -993,7 +993,7 @@
     <div class="modal-head"><h2 id="posterTitle">حاضری پوسٹر</h2><button class="close" onclick="closePoster()">✕</button></div>
     <div class="prev-wrap"><div id="pv"><img class="poster-prev" id="posterImg" alt="پوسٹر" onclick="pvTap(event)"><div id="selBox"></div></div></div>
     <div id="sendSel" style="display:none">
-      <div class="ss-lab">💬 «چیٹ کھولیں» بٹن کے لیے نمبر اور واٹس ایپ چنیں</div>
+      <div class="ss-lab">💬 سبز بٹن کس نمبر اور کس واٹس ایپ (سادہ / بزنس) پر جائے — چن لیں، یاد رہتا ہے</div>
       <div class="ss-row" id="ssNums"></div>
       <div class="ss-row" id="ssApps"></div>
     </div>
@@ -1129,9 +1129,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#041";
+const APP_VERSION="DDL#042";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#042":"📱 ہر کھاتے میں دو موبائل نمبر صاف لکھے: «موبائل نمبر 1 / 2»؛ پوسٹر پر نمبر اور واٹس ایپ (سادہ / بزنس) چنیں — سبز بٹن اسی کی چیٹ کھولتا ہے",
   "DDL#041":"💬 «زمان بھائی کو پوسٹر بھیجیں» اب سیدھا زمان بھائی کی واٹس ایپ چیٹ کھولتا ہے (پوسٹر کاپی — لکھنے کی جگہ دبا کر Paste ← Send)؛ سب ایپس والی شیئر پٹی صرف «↗️ شیئر» بٹن سے",
   "DDL#040":"📤 پوسٹر بھیجنا پھر پرانے طریقے پر: سبز بٹن ← واٹس ایپ ← زمان کی چیٹ چنیں ← Send؛ پوسٹر تیار نہ ہو تو «تیار — اب بھیجیں» کا انتظار (اب نیچے ڈاؤن لوڈ والی پٹی نہیں آتی)",
   "DDL#039":"🔧 پوسٹر پھر وہیں پہنچتا ہے: مرکزی سبز بٹن واپس شیئر پر (واٹس ایپ چنیں ← زمان کی چیٹ، پوسٹر خود لگ کر آتا ہے) — جو پہلے چلتا تھا؛ «💬 چیٹ کھولیں» الگ بٹن (چنے ہوئے نمبر / سادہ یا بزنس واٹس ایپ کی چیٹ، پوسٹر کاپی ہو کر)؛ شیئر ناکام ہو تو خرابی کا نام دکھتا ہے",
@@ -3333,6 +3334,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#041" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#042" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
