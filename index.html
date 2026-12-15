@@ -1068,7 +1068,7 @@
     </div>
     <div class="act-row" id="actRow">
       <button class="btn-save" onclick="savePosterFile()">💾 سیو</button>
-      <button class="btn-secondary" id="shareBtn2" onclick="sendShare()" title="سب ایپس والی شیئر پٹی">↗️ شیئر</button>
+      <button class="btn-secondary" id="shareBtn2" onclick="sendChatOnly()" title="چنے ہوئے نمبر کی چیٹ — صرف بات کرنے کے لیے، پوسٹر نہیں">💬 صرف چیٹ کھولیں</button>
       <button class="btn-secondary" id="edToggle" onclick="toggleEd()">✏️ ایڈٹ پینل</button>
     </div>
   </div>
@@ -1080,7 +1080,7 @@
   <button type="button" class="cv-x" onclick="closeClean();event.stopPropagation()">✕</button>
   <div class="cv-bar" onclick="event.stopPropagation()">
     <button type="button" onclick="sendMain()" class="g">📤 بھیجیں</button>
-    <button type="button" onclick="sendShare()">↗️ شیئر</button>
+    <button type="button" onclick="closeClean();sendChatOnly()">💬 صرف چیٹ</button>
   </div>
 </div>
 
@@ -1146,9 +1146,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#044";
+const APP_VERSION="DDL#045";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#045":"📤 «زمان بھائی کو پوسٹر بھیجیں» = پوسٹر کے ساتھ شیئر پٹی (اوپر قطار میں زمان کی چیٹ، یا WhatsApp ← زمان) — پوسٹر تصویر بن کر چیٹ میں لگ کر آتا ہے؛ «💬 صرف چیٹ کھولیں» بغیر پوسٹر؛ 📇 فون بک دوسرے طریقے سے بھی",
   "DDL#044":"📱 پوسٹر پر «واٹس ایپ (سادہ) / واٹس ایپ بزنس» اور «نمبر 1 / نمبر 2» ہمیشہ نظر آتے ہیں — نمبر ابھی نہ لگا ہو تب بھی",
   "DDL#043":"✏️ پوسٹر والے صفحے پر ہی «نمبر بدلیں»: دونوں موبائل نمبر لکھیں / بدلیں، 📇 فون بک سے لیں، ✕ سے مٹائیں — کھاتے میں جانے کی ضرورت نہیں",
   "DDL#042":"📱 ہر کھاتے میں دو موبائل نمبر صاف لکھے: «موبائل نمبر 1 / 2»؛ پوسٹر پر نمبر اور واٹس ایپ (سادہ / بزنس) چنیں — سبز بٹن اسی کی چیٹ کھولتا ہے",
@@ -1323,7 +1324,7 @@ function pad(n){return String(n).padStart(2,'0');}
 function fmt(n){return (Math.round((n||0)*100)/100).toLocaleString('en-US');}
 function uid(){return 'p_'+Date.now()+'_'+Math.floor(Math.random()*10000);}
 
-function toast(msg){
+function toast(msg,ms){
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
   clearTimeout(t._timer);
@@ -3067,7 +3068,7 @@ function renderSendSel(){
   const S=getSendSel(), box=document.getElementById('sendSel'), has=S.nums[0]||S.nums[1];
   const btn=document.getElementById('waMainBtn');
   const nm=(S.p&&S.p.name)||'';
-  btn.textContent = (nm && S.num) ? ('💬 '+nm+' کو پوسٹر بھیجیں') : '📤 پوسٹر واٹس ایپ پر بھیجیں';   /* DDL#041: نام والا بٹن = سیدھا اسی کی چیٹ */
+  btn.textContent = nm ? ('📤 '+nm+' کو پوسٹر بھیجیں') : '📤 پوسٹر واٹس ایپ پر بھیجیں';   /* DDL#041: نام والا بٹن = سیدھا اسی کی چیٹ */
   const cb=document.getElementById('shareBtn2'); if(cb) cb.style.display = has ? '' : 'none';   /* «↗️ شیئر» = سب ایپس والی پٹی (صرف اسی بٹن سے) */
   box.style.display='';   /* DDL#043: نمبر نہ ہو تب بھی — یہیں سے لگا سکیں */
   const eb=document.getElementById('ssEdBtn'); if(eb) eb.textContent = has ? '✏️ نمبر بدلیں / فون بک سے لیں' : '➕ موبائل نمبر لگائیں (فون بک سے بھی)';
@@ -3095,11 +3096,14 @@ function ssClr(k){ const e=document.getElementById('seP'+k); e.value=''; e.focus
 async function ssPick(k){
   if(!(navigator.contacts && navigator.contacts.select)){ toast('اس فون / براؤزر میں فون بک نہیں کھلتی — نمبر خود لکھ دیں'); return; }
   try{
-    const r=await navigator.contacts.select(['name','tel'],{multiple:false}); const c=r&&r[0]; if(!c) return;
+    let r;   /* DDL#045: بعض فون ['name','tel'] پر TypeError دیتے ہیں — پھر صرف ['tel'] */
+    try{ r=await navigator.contacts.select(['name','tel'],{multiple:false}); }
+    catch(e1){ if(e1&&e1.name==='AbortError') return; r=await navigator.contacts.select(['tel']); }
+    const c=r&&r[0]; if(!c) return;
     const tels=(c.tel||[]).map(t=>String(t).trim()).filter(Boolean); if(!tels.length){ toast('اس رابطے میں نمبر نہیں'); return; }
     let t=tels[0]; if(tels.length>1){ const ch=prompt('کون سا نمبر؟\n'+tels.map((x,i)=>(i+1)+') '+x).join('\n'),'1'); const i=parseInt(ch,10)-1; if(!(i>=0&&i<tels.length)) return; t=tels[i]; }
     let d=t.replace(/[^\d+]/g,''); if(/^\+?92\d{10}$/.test(d)) d='0'+d.replace(/^\+?92/,''); document.getElementById('seP'+k).value=d;   /* +92… → 03… */
-  }catch(e){ if(e&&e.name!=='AbortError') toast('فون بک نہیں کھلی ('+(e.name||'?')+')'); }
+  }catch(e){ if(e&&e.name!=='AbortError'){ toast('📇 اس براؤزر میں فون بک نہیں کھلتی — ایپ کو Chrome میں کھولیں، یا نمبر خود لکھ دیں ('+(e.name||'?')+')', 6000); try{ document.getElementById('seP'+k).focus(); }catch(x){} } }
 }
 function ssEdSave(){
   const a=document.getElementById('seP1').value.trim(), b=document.getElementById('seP2').value.trim();
@@ -3157,13 +3161,17 @@ function waReadyFlash(){
   (_rp||Promise.resolve()).then(()=>{ if(posterBlob) done(); else refreshPoster().then(done,done); },done);
 }
 /* DDL#041 (مالک کا حکم): نام والا سبز بٹن = سیدھا اسی کی واٹس ایپ چیٹ (پوسٹر کاپی — چیٹ میں دبا کر رکھیں ← Paste)؛ عام شیئر پٹی صرف «↗️ شیئر» سے */
+/* DDL#045 (مالک کا حکم — «پوسٹر چیٹ میں پہنچے»): ویب ایپ کسی خاص واٹس ایپ چیٹ میں خود تصویر نہیں لگا سکتی (واٹس ایپ کا لنک صرف لکھائی لیتا ہے)؛
+   پوسٹر صرف شیئر پٹی سے ہی تصویر بن کر جاتا ہے — اس لیے نام والا سبز بٹن = پوسٹر کے ساتھ شیئر پٹی (اوپر کی قطار میں اسی بندے کی چیٹ، یا WhatsApp ← اس کی چیٹ)۔
+   کلپ بورڈ + چیٹ کھولنا (DDL#041) ناکام: چیٹ کھلتی تھی، پوسٹر نہیں آتا تھا — دوبارہ مرکزی نہ بنائیں۔ «💬 چیٹ کھولیں» صرف بات کرنے کے لیے (بغیر پوسٹر) */
 function sendMain(){
-  const S=getSendSel();
-  if(!S.num){ sendShare(); return; }
+  const p=getPerson(currentPersonId);
   if(!posterBlob || _rp){ toast('⏳ پوسٹر تیار ہو رہا ہے — ایک لمحہ بعد دوبارہ دبائیں'); waReadyFlash(); return; }
-  sendGuard(()=>openChatWithPoster(S.num,S.app));
+  if(canShareFile()) toast('📤 نیچے کھلی پٹی میں «'+((p&&p.name)||'اس')+'» کی واٹس ایپ چیٹ دبائیں — نظر نہ آئے تو WhatsApp ← اس کی چیٹ — پوسٹر لگ کر آئے گا ← Send', 6000);
+  sendGuard(()=>sendPoster());
 }
 /* الگ بٹن: چنے ہوئے نمبر کی چیٹ براہِ راست (سادہ / بزنس)، پوسٹر کلپ بورڈ میں کاپی — چیٹ میں Paste */
+function sendChatOnly(){ const S=getSendSel(); if(!S.num){ toast('پہلے «✏️ نمبر بدلیں» سے نمبر لگائیں'); return; } openWaChat(S.num,S.app); }   /* DDL#045: بغیر پوسٹر */
 function sendChatOpen(){
   const S=getSendSel();
   if(!S.num){ toast('پہلے کھاتے میں واٹس ایپ نمبر لکھیں'); return; }
@@ -3379,6 +3387,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#044" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#045" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
