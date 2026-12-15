@@ -1047,11 +1047,11 @@
       <div class="next-adj"><button type="button" onclick="msgScale(-0.1)">− چھوٹی</button><span class="next-show" id="msgSize">100%</span><button type="button" onclick="msgScale(0.1)">+ بڑی</button></div>
     </div>
     <div class="modal-actions send-bar">
-      <button class="btn-wa" id="waMainBtn" onclick="sendShare()">📤 پوسٹر واٹس ایپ پر بھیجیں</button>
+      <button class="btn-wa" id="waMainBtn" onclick="sendMain()">📤 پوسٹر واٹس ایپ پر بھیجیں</button>
     </div>
     <div class="act-row" id="actRow">
       <button class="btn-save" onclick="savePosterFile()">💾 سیو</button>
-      <button class="btn-secondary" id="shareBtn2" onclick="sendChatOpen()" title="چنے ہوئے نمبر کی چیٹ کھولیں (پوسٹر کاپی ہو کر)">💬 چیٹ کھولیں</button>
+      <button class="btn-secondary" id="shareBtn2" onclick="sendShare()" title="سب ایپس والی شیئر پٹی">↗️ شیئر</button>
       <button class="btn-secondary" id="edToggle" onclick="toggleEd()">✏️ ایڈٹ پینل</button>
     </div>
   </div>
@@ -1062,8 +1062,8 @@
   <img id="cleanImg" alt="پوسٹر">
   <button type="button" class="cv-x" onclick="closeClean();event.stopPropagation()">✕</button>
   <div class="cv-bar" onclick="event.stopPropagation()">
-    <button type="button" onclick="sendShare()" class="g">📤 بھیجیں</button>
-    <button type="button" onclick="closeClean();sendChatOpen()">💬 چیٹ کھولیں</button>
+    <button type="button" onclick="sendMain()" class="g">📤 بھیجیں</button>
+    <button type="button" onclick="sendShare()">↗️ شیئر</button>
   </div>
 </div>
 
@@ -1129,9 +1129,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#040";
+const APP_VERSION="DDL#041";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#041":"💬 «زمان بھائی کو پوسٹر بھیجیں» اب سیدھا زمان بھائی کی واٹس ایپ چیٹ کھولتا ہے (پوسٹر کاپی — لکھنے کی جگہ دبا کر Paste ← Send)؛ سب ایپس والی شیئر پٹی صرف «↗️ شیئر» بٹن سے",
   "DDL#040":"📤 پوسٹر بھیجنا پھر پرانے طریقے پر: سبز بٹن ← واٹس ایپ ← زمان کی چیٹ چنیں ← Send؛ پوسٹر تیار نہ ہو تو «تیار — اب بھیجیں» کا انتظار (اب نیچے ڈاؤن لوڈ والی پٹی نہیں آتی)",
   "DDL#039":"🔧 پوسٹر پھر وہیں پہنچتا ہے: مرکزی سبز بٹن واپس شیئر پر (واٹس ایپ چنیں ← زمان کی چیٹ، پوسٹر خود لگ کر آتا ہے) — جو پہلے چلتا تھا؛ «💬 چیٹ کھولیں» الگ بٹن (چنے ہوئے نمبر / سادہ یا بزنس واٹس ایپ کی چیٹ، پوسٹر کاپی ہو کر)؛ شیئر ناکام ہو تو خرابی کا نام دکھتا ہے",
   "DDL#038":"📤 پوسٹر بھیجنا پکا: صرف پوسٹر ہی جائے (پینل / بٹن کبھی نہیں)؛ پوسٹر کو ٹچ کریں تو صاف فل اسکرین پوسٹر کھلتا ہے (اسکرین شاٹ لیں تو بھی صرف پوسٹر)؛ بھیجنے کے بٹن دہرے ٹچ سے دو بار نہیں چلتے",
@@ -3046,8 +3047,8 @@ function renderSendSel(){
   const S=getSendSel(), box=document.getElementById('sendSel'), has=S.nums[0]||S.nums[1];
   const btn=document.getElementById('waMainBtn');
   const nm=(S.p&&S.p.name)||'';
-  btn.textContent = nm ? ('📤 '+nm+' کو پوسٹر بھیجیں') : '📤 پوسٹر واٹس ایپ پر بھیجیں';
-  const cb=document.getElementById('shareBtn2'); if(cb) cb.style.display = has ? '' : 'none';
+  btn.textContent = (nm && S.num) ? ('💬 '+nm+' کو پوسٹر بھیجیں') : '📤 پوسٹر واٹس ایپ پر بھیجیں';   /* DDL#041: نام والا بٹن = سیدھا اسی کی چیٹ */
+  const cb=document.getElementById('shareBtn2'); if(cb) cb.style.display = has ? '' : 'none';   /* «↗️ شیئر» = سب ایپس والی پٹی (صرف اسی بٹن سے) */
   if(!has){ box.style.display='none'; return; }
   box.style.display='';
   const raw=[S.p.phone,S.p.phone2];
@@ -3078,15 +3079,13 @@ async function openChatWithPoster(num,app){
   let ok=false, err='';
   try{
     if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) throw {name:'NoClipboard'};
-    /* بلاب کا وعدہ (promise) دیا ہے تاکہ ٹچ کی اجازت ضائع نہ ہو چاہے پوسٹر ابھی بن رہا ہو */
-    const item=new ClipboardItem({'image/png':(async()=>{ await refreshPoster(); return posterBlob; })()});
-    await navigator.clipboard.write([item]); ok=true;
+    if(!posterBlob) await refreshPoster();
+    window.__ddlSharing=Date.now();
+    await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]); ok=true;   /* DDL#041: تیار پوسٹر ہی کاپی */
   }catch(e){ err=(e&&e.name)||'Error'; }
-  if(!ok){
-    toast('کاپی نہ ہو سکی ('+err+') — شیئر کھل رہا ہے');
-    await sendPoster(); return;
-  }
-  toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں');
+  window.__ddlSharing=Date.now();
+  if(!ok){ toast('پوسٹر کاپی نہ ہو سکا ('+err+') — چیٹ کھل رہی ہے؛ پوسٹر «↗️ شیئر» سے بھیجیں', 4500); }   /* شیئر پٹی خود نہیں کھلتی */
+  else toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں لکھنے کی جگہ دبا کر رکھیں ← Paste ← Send', 4500);
   await new Promise(r=>setTimeout(r,350));
   openWaChat(num,app);
 }
@@ -3108,10 +3107,16 @@ function sendShare(){
 function waReadyFlash(){
   const b=document.getElementById('waMainBtn'); if(!b) return;
   if(!b._t) b._t=b.textContent; b.textContent='⏳ پوسٹر تیار ہو رہا ہے…'; b.disabled=true;
-  const done=()=>{ b.disabled=false; b.textContent='✅ تیار — اب بھیجیں'; setTimeout(()=>{ b.textContent=b._t; },4000); };
+  const done=()=>{ b.disabled=false; b.textContent='✅ تیار — اب بھیجیں'; setTimeout(()=>{ try{ renderSendSel(); }catch(e){ b.textContent=b._t; } },4000); };
   (_rp||Promise.resolve()).then(()=>{ if(posterBlob) done(); else refreshPoster().then(done,done); },done);
 }
-function sendMain(){ sendShare(); }
+/* DDL#041 (مالک کا حکم): نام والا سبز بٹن = سیدھا اسی کی واٹس ایپ چیٹ (پوسٹر کاپی — چیٹ میں دبا کر رکھیں ← Paste)؛ عام شیئر پٹی صرف «↗️ شیئر» سے */
+function sendMain(){
+  const S=getSendSel();
+  if(!S.num){ sendShare(); return; }
+  if(!posterBlob || _rp){ toast('⏳ پوسٹر تیار ہو رہا ہے — ایک لمحہ بعد دوبارہ دبائیں'); waReadyFlash(); return; }
+  sendGuard(()=>openChatWithPoster(S.num,S.app));
+}
 /* الگ بٹن: چنے ہوئے نمبر کی چیٹ براہِ راست (سادہ / بزنس)، پوسٹر کلپ بورڈ میں کاپی — چیٹ میں Paste */
 function sendChatOpen(){
   const S=getSendSel();
@@ -3328,6 +3333,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#040" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#041" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
