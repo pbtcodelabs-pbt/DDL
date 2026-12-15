@@ -1146,9 +1146,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#046";
+const APP_VERSION="DDL#047";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#047":"📇 فون بک نہ کھلے تو اب صاف ہدایت آتی ہے: Settings ← Apps ← Chrome ← Permissions ← Contacts ← Allow",
   "DDL#046":"💬 «زمان بھائی کو پوسٹر بھیجیں» پھر پہلے والا: پوسٹر کاپی ہو کر زمان کی چیٹ کھلتی ہے — چیٹ میں دبا کر Paste (کی بورڈ پر پوسٹر بھی) ← Send؛ ↗️ شیئر الگ بٹن",
   "DDL#045":"📤 «زمان بھائی کو پوسٹر بھیجیں» = پوسٹر کے ساتھ شیئر پٹی (اوپر قطار میں زمان کی چیٹ، یا WhatsApp ← زمان) — پوسٹر تصویر بن کر چیٹ میں لگ کر آتا ہے؛ «💬 صرف چیٹ کھولیں» بغیر پوسٹر؛ 📇 فون بک دوسرے طریقے سے بھی",
   "DDL#044":"📱 پوسٹر پر «واٹس ایپ (سادہ) / واٹس ایپ بزنس» اور «نمبر 1 / نمبر 2» ہمیشہ نظر آتے ہیں — نمبر ابھی نہ لگا ہو تب بھی",
@@ -3104,7 +3105,9 @@ async function ssPick(k){
     const tels=(c.tel||[]).map(t=>String(t).trim()).filter(Boolean); if(!tels.length){ toast('اس رابطے میں نمبر نہیں'); return; }
     let t=tels[0]; if(tels.length>1){ const ch=prompt('کون سا نمبر؟\n'+tels.map((x,i)=>(i+1)+') '+x).join('\n'),'1'); const i=parseInt(ch,10)-1; if(!(i>=0&&i<tels.length)) return; t=tels[i]; }
     let d=t.replace(/[^\d+]/g,''); if(/^\+?92\d{10}$/.test(d)) d='0'+d.replace(/^\+?92/,''); document.getElementById('seP'+k).value=d;   /* +92… → 03… */
-  }catch(e){ if(e&&e.name!=='AbortError'){ toast('📇 اس براؤزر میں فون بک نہیں کھلتی — ایپ کو Chrome میں کھولیں، یا نمبر خود لکھ دیں ('+(e.name||'?')+')', 6000); try{ document.getElementById('seP'+k).focus(); }catch(x){} } }
+  }catch(e){ if(e&&e.name!=='AbortError'){   /* DDL#047: TypeError = Chrome کو فون میں «Contacts» کی اجازت نہیں — مستقل ہدایت */
+    alert('📇 فون بک کھولنے کے لیے ایک دفعہ اجازت دیں:\n\n1) فون کی Settings کھولیں\n2) Apps ← Chrome\n3) Permissions (اجازتیں)\n4) Contacts (رابطے) ← Allow\n\nپھر واپس آ کر 📇 دوبارہ دبائیں۔\n('+(e.name||'?')+')');
+    try{ document.getElementById('seP'+k).focus(); }catch(x){} } }
 }
 function ssEdSave(){
   const a=document.getElementById('seP1').value.trim(), b=document.getElementById('seP2').value.trim();
@@ -3401,6 +3404,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#046" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#047" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
