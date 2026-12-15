@@ -677,6 +677,13 @@
   #pv{position:relative;width:fit-content;margin:0 auto;}
   .pmodal .poster-prev{aspect-ratio:9/16;height:40vh;height:40dvh;width:auto;max-width:100%;object-fit:contain;margin:0 auto;display:block;cursor:pointer;touch-action:manipulation;}
   #selBox{position:absolute;display:none;pointer-events:none;border:3px dashed #FFD54A;border-radius:8px;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 14px rgba(255,213,74,.7);transition:all .12s;}
+  #cleanView{position:fixed;inset:0;z-index:2147483000;background:#000;display:none;align-items:center;justify-content:center}
+  #cleanView.on{display:flex}
+  #cleanView img{max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;display:block}
+  #cleanView .cv-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.22);color:#fff;font-size:20px;cursor:pointer}
+  #cleanView .cv-bar{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;padding:0 14px}
+  #cleanView .cv-bar button{flex:1;max-width:200px;padding:12px 8px;border-radius:12px;border:none;background:rgba(255,255,255,.9);color:#0F2A45;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}
+  #cleanView .cv-bar button.g{background:#25D366;color:#053d22}
   #sendSel{margin:2px 0 4px}
   .ss-row{display:flex;gap:6px;justify-content:center;margin:4px 0;flex-wrap:wrap}
   .ss-chip{flex:1 1 0;min-width:0;padding:7px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg-soft);color:var(--ink);font-size:14px;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1042,9 +1049,19 @@
     </div>
     <div class="act-row" id="actRow">
       <button class="btn-save" onclick="savePosterFile()">💾 سیو</button>
-      <button class="btn-secondary" id="shareBtn2" onclick="sendPoster()" title="شیئر شیٹ سے بھیجیں">↗ شیئر</button>
+      <button class="btn-secondary" id="shareBtn2" onclick="sendShare()" title="شیئر شیٹ سے بھیجیں">↗ شیئر</button>
       <button class="btn-secondary" id="edToggle" onclick="toggleEd()">✏️ ایڈٹ پینل</button>
     </div>
+  </div>
+</div>
+
+<!-- صاف پوسٹر (صرف پوسٹر، کوئی پینل / بٹن نہیں) -->
+<div id="cleanView" onclick="closeClean()">
+  <img id="cleanImg" alt="پوسٹر">
+  <button type="button" class="cv-x" onclick="closeClean();event.stopPropagation()">✕</button>
+  <div class="cv-bar" onclick="event.stopPropagation()">
+    <button type="button" onclick="sendShare()">📤 شیئر</button>
+    <button type="button" onclick="closeClean();sendMain()" class="g">💬 چیٹ میں بھیجیں</button>
   </div>
 </div>
 
@@ -1110,9 +1127,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#037";
+const APP_VERSION="DDL#038";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#038":"📤 پوسٹر بھیجنا پکا: صرف پوسٹر ہی جائے (پینل / بٹن کبھی نہیں)؛ پوسٹر کو ٹچ کریں تو صاف فل اسکرین پوسٹر کھلتا ہے (اسکرین شاٹ لیں تو بھی صرف پوسٹر)؛ بھیجنے کے بٹن دہرے ٹچ سے دو بار نہیں چلتے",
   "DDL#037":"🚀 اپڈیٹ تیز اور نظر آنے والی: ورژن بڑا اور صاف؛ اپڈیٹ آتے ہی اوپر پٹی 0→100٪ پھر «پرانا ← نیا + کیا بدلا» (MCS جیسا نظام)۔ پوسٹر: ایڈٹ پینل بند/کھلنے والا (ڈیزائن غلطی سے نہیں بگڑتا)، 💾 سیو سامنے، دو نمبر + سادہ/بزنس واٹس ایپ کا انتخاب اور زمان کی اپنی چیٹ سیدھی کھلتی ہے",
   "DDL#036":"🆕 پوسٹر ایڈیٹر: ہر لفظ / لائن / ڈبے کا فونٹ، سائز، رنگ، پس منظر، بارڈر اور جگہ"
 };
@@ -2348,7 +2366,8 @@ function imgMap(e){
   return {r:r,s:s,ox:ox,oy:oy,px:e?(e.clientX-r.left-ox)/s:0,py:e?(e.clientY-r.top-oy)/s:0};
 }
 function pvTap(e){
-  if(posterMsg||!edOpen) return;   /* پینل بند ہو تو پوسٹر کو ٹچ کرنے سے کچھ نہیں بدلتا */ const m=imgMap(e); if(!m) return;
+  if(posterMsg) return;
+  if(!edOpen){ openClean(); return; }   /* پینل بند: ٹچ سے کچھ بدلتا نہیں — صرف صاف پوسٹر کھلتا ہے */ const m=imgMap(e); if(!m) return;
   const tol=26; let best=null, ba=1e15;
   pWords().forEach(h=>{ const r=h.r; if(m.px>=r[0]-tol&&m.px<=r[2]+tol&&m.py>=r[1]-tol&&m.py<=r[3]+tol){
     const inside=m.px>=r[0]&&m.px<=r[2]&&m.py>=r[1]&&m.py<=r[3], a=(r[2]-r[0])*(r[3]-r[1])*(inside?1:60); if(a<ba){ ba=a; best=h; } } });
@@ -3064,12 +3083,27 @@ async function openChatWithPoster(num,app){
   await new Promise(r=>setTimeout(r,350));
   openWaChat(num,app);
 }
+/* دہرے ٹچ کی روک — ایک بھیجنا چل رہا ہو تو دوسرا ٹچ نظر انداز (پہلے دو بار تصویر جا سکتی تھی) */
+let _sendBusy=false;
+async function sendGuard(fn){
+  if(_sendBusy) return; _sendBusy=true;
+  const ids=['waMainBtn','shareBtn2']; ids.forEach(i=>{ const b=document.getElementById(i); if(b) b.disabled=true; });
+  try{ await fn(); }catch(e){}
+  setTimeout(()=>{ _sendBusy=false; ids.forEach(i=>{ const b=document.getElementById(i); if(b) b.disabled=false; }); },1800);
+}
 function sendMain(){
   const S=getSendSel();
-  if(S.num) openChatWithPoster(S.num,S.app); else sendPoster();
+  sendGuard(()=> S.num ? openChatWithPoster(S.num,S.app) : sendPoster());
 }
+function sendShare(){ sendGuard(()=>sendPoster()); }
+function openClean(){
+  const im=document.getElementById('posterImg'); if(!im||!im.src) return;
+  document.getElementById('cleanImg').src=im.src;
+  document.getElementById('cleanView').classList.add('on');
+}
+function closeClean(){ document.getElementById('cleanView').classList.remove('on'); }
 function sendChat(){ sendMain(); }
-function closePoster(){ closeBox('posterOverlay'); }
+function closePoster(){ closeClean(); closeBox('posterOverlay'); }
 function shareWhatsApp(){ posterHighlight=null; openPoster(false); }
 function canShareFile(){
   try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]})); }catch(e){ return false; }
@@ -3269,6 +3303,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#037" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#038" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
