@@ -1021,8 +1021,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#031";
-const UPDATE_NOTE='🆕 DDL#031: ہر صفحے پر نیچے پیچھے/ہوم/آگے کے بٹن؛ ایڈٹ میں تاریخ بھی بدل سکتے ہیں؛ ہیلپ ڈیسک مائک کی اجازت درست'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#032";
+const UPDATE_NOTE='🆕 DDL#032: پوسٹر سے سابقہ حاضری کا ڈبہ ختم (صرف آج کی حاضری اور کل بقایہ)؛ واٹس ایپ بٹن پر پوسٹر پہلے کاپی ہو کر پھر چیٹ کھلتی ہے'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -2429,22 +2429,7 @@ function drawPoster(){
   drawParts(ctx,[{t:'تاریخ:',f:ur(34),c:'#fff',y:y+282},{t:String(ai.d),f:nm(34,true),c:'#fff',y:y+282},{t:ai.m,f:ur(34),c:'#fff',y:y+282},{t:String(ai.y),f:nm(32),c:'#fff',y:y+282}],W/2,'center');
   y+=320+30;
 
-  // سابقہ حاضری
-  if(D.prev){
-    const ph=310; card(y,ph,T.card,T.line);
-    pill(y+22,'سابقہ حاضری',T.muted);
-    dateLine(parseDk(D.prev.date),y+148,T.ink);
-    drawParts(ctx,colorParts(entryDetail(D.prev.e,p),T.muted,y+214),xR,'right');
-    ctx.strokeStyle=T.line; ctx.setLineDash([10,8]); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xL,y+240); ctx.lineTo(xR,y+240); ctx.stroke(); ctx.setLineDash([]);
-    drawParts(ctx,[{t:'اس وقت تک کل بقایہ',f:ur(36),c:T.muted,y:y+284}],xR,'right');
-    drawParts(ctx,[{t:fmt(D.prevBal),f:nm(44,true),c:T.ink,y:y+284},{t:'روپے',f:ur(30),c:T.muted,y:y+284}],xL,'left');
-    y+=ph+24;
-  } else {
-    const ph=130; card(y,ph,T.card,T.line);
-    drawParts(ctx,[{t:'سابقہ بقایہ',f:ur(40),c:T.muted,y:y+82}],xR,'right');
-    drawParts(ctx,[{t:fmt(D.prevBal),f:nm(46,true),c:T.ink,y:y+82},{t:'روپے',f:ur(30),c:T.muted,y:y+82}],xL,'left');
-    y+=ph+24;
-  }
+  // (DDL#032) سابقہ حاضری / سابقہ بقایہ کا ڈبہ ختم — صرف آج کی حاضری اور نیچے کل بقایہ
 
   // درمیان میں وصولی
   if(D.paid){
@@ -2587,15 +2572,25 @@ function dataUrlToBlob(u){
   for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i);
   return new Blob([a],{type:'image/png'});
 }
-function openChatWithPoster(num){
+async function openChatWithPoster(num){
+  /* (DDL#032) پہلے پوسٹر کلپ بورڈ میں پوری طرح کاپی ہو، اس کے بعد ہی چیٹ کھلے —
+     پہلے ساتھ ساتھ چلتا تھا تو چیٹ کھلتے ہی کاپی رک جاتی تھی اور Paste نہیں ہوتا تھا */
+  let copied=false;
   try{
-    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
-      const blob=dataUrlToBlob(drawPoster().toDataURL('image/png'));
-      navigator.clipboard.write([new ClipboardItem({'image/png':blob})])
-        .then(()=>toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں'))
-        .catch(()=>toast('چیٹ میں 📎 سے گیلری والا پوسٹر لگائیں'));
+    if(!posterBlob) await refreshPoster();
+    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && posterBlob){
+      await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]);
+      copied=true;
     }
-  }catch(e){}
+  }catch(e){ copied=false; }
+  if(!copied){
+    /* کاپی نہ ہو سکی تو شیئر والا راستہ — پوسٹر ساتھ جائے گا */
+    toast('شیئر کھل رہا ہے — وہاں سے '+((getPerson(currentPersonId)||{}).name||'')+' چنیں');
+    await sendPoster();
+    return;
+  }
+  toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں');
+  await new Promise(r=>setTimeout(r,350));
   const appUrl='whatsapp://send?phone='+num, webUrl='https://wa.me/'+num;
   let left=false; const onHide=()=>{ if(document.hidden) left=true; };
   document.addEventListener('visibilitychange',onHide);
@@ -2809,6 +2804,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#031" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#032" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
