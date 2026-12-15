@@ -1068,7 +1068,7 @@
     </div>
     <div class="act-row" id="actRow">
       <button class="btn-save" onclick="savePosterFile()">💾 سیو</button>
-      <button class="btn-secondary" id="shareBtn2" onclick="sendChatOnly()" title="چنے ہوئے نمبر کی چیٹ — صرف بات کرنے کے لیے، پوسٹر نہیں">💬 صرف چیٹ کھولیں</button>
+      <button class="btn-secondary" id="shareBtn2" onclick="sendShare()" title="سب ایپس والی شیئر پٹی">↗️ شیئر</button>
       <button class="btn-secondary" id="edToggle" onclick="toggleEd()">✏️ ایڈٹ پینل</button>
     </div>
   </div>
@@ -1080,7 +1080,7 @@
   <button type="button" class="cv-x" onclick="closeClean();event.stopPropagation()">✕</button>
   <div class="cv-bar" onclick="event.stopPropagation()">
     <button type="button" onclick="sendMain()" class="g">📤 بھیجیں</button>
-    <button type="button" onclick="closeClean();sendChatOnly()">💬 صرف چیٹ</button>
+    <button type="button" onclick="sendShare()">↗️ شیئر</button>
   </div>
 </div>
 
@@ -1146,9 +1146,10 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#045";
+const APP_VERSION="DDL#046";
 /* ہر ریلیز پر یہاں اسی ورژن کے نام سے ایک نئی اردو سطر لکھنا لازمی — اپڈیٹ کی پٹی / مکمل والی پرچی میں یہی دکھتی ہے */
 const UPDATE_NOTES={
+  "DDL#046":"💬 «زمان بھائی کو پوسٹر بھیجیں» پھر پہلے والا: پوسٹر کاپی ہو کر زمان کی چیٹ کھلتی ہے — چیٹ میں دبا کر Paste (کی بورڈ پر پوسٹر بھی) ← Send؛ ↗️ شیئر الگ بٹن",
   "DDL#045":"📤 «زمان بھائی کو پوسٹر بھیجیں» = پوسٹر کے ساتھ شیئر پٹی (اوپر قطار میں زمان کی چیٹ، یا WhatsApp ← زمان) — پوسٹر تصویر بن کر چیٹ میں لگ کر آتا ہے؛ «💬 صرف چیٹ کھولیں» بغیر پوسٹر؛ 📇 فون بک دوسرے طریقے سے بھی",
   "DDL#044":"📱 پوسٹر پر «واٹس ایپ (سادہ) / واٹس ایپ بزنس» اور «نمبر 1 / نمبر 2» ہمیشہ نظر آتے ہیں — نمبر ابھی نہ لگا ہو تب بھی",
   "DDL#043":"✏️ پوسٹر والے صفحے پر ہی «نمبر بدلیں»: دونوں موبائل نمبر لکھیں / بدلیں، 📇 فون بک سے لیں، ✕ سے مٹائیں — کھاتے میں جانے کی ضرورت نہیں",
@@ -3126,18 +3127,32 @@ function openWaChat(num,app){
   }
 }
 async function openChatWithPoster(num,app){
-  let ok=false, err='';
-  try{
-    if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) throw {name:'NoClipboard'};
-    if(!posterBlob) await refreshPoster();
-    window.__ddlSharing=Date.now();
-    await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]); ok=true;   /* DDL#041: تیار پوسٹر ہی کاپی */
-  }catch(e){ err=(e&&e.name)||'Error'; }
+  /* DDL#046 (مالک کا حکم): DDL#035 والا چلتا ہوا طریقہ ہوبہو — پوسٹر کاپی (دو کوششیں، window.focus)، 700ms، پھر whatsapp://send
+     (بزنس ہو تو اسی کا پیکج)؛ کاپی نہ ہو تو شیئر پٹی۔ چیٹ میں کی بورڈ پر کاپی شدہ پوسٹر / Paste سے ایک ٹچ میں */
+  let err='', ok=false;
+  try{ window.focus(); }catch(e){}
+  if(!posterBlob){ try{ await refreshPoster(); }catch(e){ err='PosterBuild'; } }
   window.__ddlSharing=Date.now();
-  if(!ok){ toast('پوسٹر کاپی نہ ہو سکا ('+err+') — چیٹ کھل رہی ہے؛ پوسٹر «↗️ شیئر» سے بھیجیں', 4500); }   /* شیئر پٹی خود نہیں کھلتی */
-  else toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں لکھنے کی جگہ دبا کر رکھیں ← Paste ← Send', 4500);
-  await new Promise(r=>setTimeout(r,350));
-  openWaChat(num,app);
+  for(let i=0;i<2 && !ok && posterBlob;i++){
+    try{
+      if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) throw {name:'NoClipboard'};
+      await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]);
+      ok=true; err='';
+    }catch(e){ err=(e&&e.name)||'Error'; try{ window.focus(); }catch(x){} await new Promise(r=>setTimeout(r,250)); }
+  }
+  if(!ok){ toast('کاپی نہ ہو سکی ('+(err||'?')+') — شیئر کھل رہا ہے', 4000); await sendPoster(); return; }
+  toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں', 4000);
+  await new Promise(r=>setTimeout(r,700));
+  window.__ddlSharing=Date.now();
+  if(app==='biz'){ openWaChat(num,'biz'); return; }
+  const appUrl='whatsapp://send?phone='+num, webUrl='https://wa.me/'+num;
+  let left=false; const onHide=()=>{ if(document.hidden) left=true; };
+  document.addEventListener('visibilitychange',onHide);
+  try{ location.href=appUrl; }catch(e){}
+  setTimeout(()=>{
+    document.removeEventListener('visibilitychange',onHide);
+    if(!left && !document.hidden){ const a=document.createElement('a'); a.href=webUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+  },1500);
 }
 /* دہرے ٹچ کی روک — ایک بھیجنا چل رہا ہو تو دوسرا ٹچ نظر انداز (پہلے دو بار تصویر جا سکتی تھی) */
 let _sendBusy=false;
@@ -3164,13 +3179,12 @@ function waReadyFlash(){
 /* DDL#045 (مالک کا حکم — «پوسٹر چیٹ میں پہنچے»): ویب ایپ کسی خاص واٹس ایپ چیٹ میں خود تصویر نہیں لگا سکتی (واٹس ایپ کا لنک صرف لکھائی لیتا ہے)؛
    پوسٹر صرف شیئر پٹی سے ہی تصویر بن کر جاتا ہے — اس لیے نام والا سبز بٹن = پوسٹر کے ساتھ شیئر پٹی (اوپر کی قطار میں اسی بندے کی چیٹ، یا WhatsApp ← اس کی چیٹ)۔
    کلپ بورڈ + چیٹ کھولنا (DDL#041) ناکام: چیٹ کھلتی تھی، پوسٹر نہیں آتا تھا — دوبارہ مرکزی نہ بنائیں۔ «💬 چیٹ کھولیں» صرف بات کرنے کے لیے (بغیر پوسٹر) */
-function sendMain(){
-  const p=getPerson(currentPersonId);
+function sendMain(){   /* DDL#046: نام والا بٹن = چیٹ کھلے + پوسٹر پیچھے کاپی (DDL#035 جیسا)؛ نمبر نہ ہو تو شیئر */
+  const S=getSendSel();
   if(!posterBlob || _rp){ toast('⏳ پوسٹر تیار ہو رہا ہے — ایک لمحہ بعد دوبارہ دبائیں'); waReadyFlash(); return; }
-  if(canShareFile()) toast('📤 نیچے کھلی پٹی میں «'+((p&&p.name)||'اس')+'» کی واٹس ایپ چیٹ دبائیں — نظر نہ آئے تو WhatsApp ← اس کی چیٹ — پوسٹر لگ کر آئے گا ← Send', 6000);
-  sendGuard(()=>sendPoster());
+  if(!S.num){ sendShare(); return; }
+  sendGuard(()=>openChatWithPoster(S.num,S.app));
 }
-/* الگ بٹن: چنے ہوئے نمبر کی چیٹ براہِ راست (سادہ / بزنس)، پوسٹر کلپ بورڈ میں کاپی — چیٹ میں Paste */
 function sendChatOnly(){ const S=getSendSel(); if(!S.num){ toast('پہلے «✏️ نمبر بدلیں» سے نمبر لگائیں'); return; } openWaChat(S.num,S.app); }   /* DDL#045: بغیر پوسٹر */
 function sendChatOpen(){
   const S=getSendSel();
@@ -3387,6 +3401,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#045" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#046" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
