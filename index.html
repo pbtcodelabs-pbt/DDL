@@ -1093,8 +1093,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#054";
-const UPDATE_NOTE='📋 DDL#054: پوسٹر کی کلپ بورڈ والی کاپی چھوٹی اور پکی کر دی (چیٹ میں کی بورڈ کے اوپر تصویر کا چپ آئے گا)؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#055";
+const UPDATE_NOTE='🔎 DDL#055: پوسٹر کاپی ناکام ہو تو وجہ اور شیئر / محفوظ کے بٹن؛ کامیاب ہو تو پوسٹر پیج پر لکھا رہتا ہے؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -2932,35 +2932,7 @@ function dataUrlToBlob(u){
   for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i);
   return new Blob([a],{type:'image/png'});
 }
-async function openChatWithPoster(num){
-  /* (DDL#054) GG کھاتہ بک والا طریقہ: بٹن دبتے ہی (بغیر کسی انتظار کے) تصویر کا Promise سیدھا کلپ بورڈ کو دیا جاتا ہے،
-     تاکہ انگلی کے ٹچ کی اجازت ضائع نہ ہو؛ پھر اینڈرائیڈ پر intent سے اسی نمبر کی چیٹ کھلتی ہے۔
-     کاپی نہ ہو تو پوسٹر فون میں محفوظ ہو جاتا ہے — چیٹ میں 📎 سے لگائیں */
-  let copied=false;
-  const fullP = _rp ? _rp.then(()=>posterBlob) : (posterBlob ? Promise.resolve(posterBlob) : refreshPoster().then(()=>posterBlob));
-  /* (DDL#054) کلپ بورڈ کے لیے چھوٹی کاپی (720×1280) — 1080×1920 والی بڑی تصویر فون کا کلپ بورڈ اکثر قبول نہیں کرتا / دیر لگاتا ہے؛ واٹس ایپ ویسے بھی تصویر چھوٹی کرتا ہے */
-  const blobPromise = fullP.then(async b=>{
-    try{
-      const bm=await createImageBitmap(b), w=720, h=Math.round(bm.height*w/bm.width);
-      const c=document.createElement('canvas'); c.width=w; c.height=h;
-      const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(bm,0,0,w,h);
-      const sm=await new Promise(r=>c.toBlob(r,'image/png'));
-      return sm||b;
-    }catch(e){ return b; }
-  });
-  try{
-    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
-      await Promise.race([
-        navigator.clipboard.write([new ClipboardItem({'image/png':blobPromise})]).then(()=>{ copied=true; }),
-        new Promise(res=>setTimeout(res,8000))
-      ]);
-    }
-  }catch(e){}
-  if(!copied){
-    try{ const b=posterBlob||await blobPromise; if(b) downloadBlob(b,posterName); }catch(e){}
-  }
-  toast(copied ? '📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں' : '📎 پوسٹر فون میں محفوظ ہو گیا — چیٹ میں 📎 دبا کر گیلری سے لگائیں');
-  if(copied) await new Promise(r=>setTimeout(r,500));   // کاپی پوری طرح لگنے دیں، پھر چیٹ کھولیں
+function openChatOnly(num){
   const webUrl='https://wa.me/'+num;
   if(/Android/i.test(navigator.userAgent)){
     // اینڈرائیڈ: intent سے سیدھا WhatsApp / WhatsApp Business کی اسی نمبر والی چیٹ؛ ایپ نہ ہو تو wa.me
@@ -2974,6 +2946,64 @@ async function openChatWithPoster(num){
     document.removeEventListener('visibilitychange',onHide);
     if(!left && !document.hidden){ const a=document.createElement('a'); a.href=webUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   },1500);
+}
+/* (DDL#055) پوسٹر پیج پر آخری کوشش کا نتیجہ لکھا رہتا ہے — واٹس ایپ سے واپس آ کر پڑھا جا سکتا ہے */
+function copyStat(msg,ok){
+  let e=document.getElementById('copyStat');
+  if(!e){ const h=document.getElementById('chatHint'); if(!h) return; e=document.createElement('div'); e.id='copyStat'; e.style.cssText='text-align:center;margin-top:6px;font-weight:800;font-size:13px;direction:rtl'; h.insertAdjacentElement('afterend',e); }
+  e.style.color= ok?'#15803d':'#b91c1c'; e.textContent=msg; e.style.display='';
+}
+function copyFailBox(err,num){
+  let o=document.getElementById('copyFailBox'); if(o) o.remove();
+  o=document.createElement('div'); o.id='copyFailBox';
+  o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+  o.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:18px;padding:16px;max-width:360px;width:100%;text-align:center;font-weight:800;line-height:1.8">'
+    +'<div style="font-size:17px">⚠️ پوسٹر کلپ بورڈ میں کاپی نہیں ہو سکا</div>'
+    +'<div style="font-size:12px;color:#64748b;direction:ltr;word-break:break-all;margin:4px 0 10px">'+String(err).replace(/</g,'&lt;')+'</div>'
+    +'<button type="button" id="cfShare" style="width:100%;padding:12px;margin:4px 0;border:0;border-radius:12px;background:#25D366;color:#fff;font:inherit;font-size:16px">↗️ شیئر کریں (واٹس ایپ چنیں، پھر زمان)</button>'
+    +'<button type="button" id="cfSave" style="width:100%;padding:12px;margin:4px 0;border:0;border-radius:12px;background:#e2e8f0;color:#0f172a;font:inherit;font-size:16px">💾 فون میں محفوظ کریں</button>'
+    +'<button type="button" id="cfChat" style="width:100%;padding:12px;margin:4px 0;border:0;border-radius:12px;background:#e2e8f0;color:#0f172a;font:inherit;font-size:16px">💬 صرف چیٹ کھولیں (📎 سے گیلری سے لگائیں)</button>'
+    +'<button type="button" id="cfX" style="width:100%;padding:8px;margin-top:4px;border:0;background:none;color:#64748b;font:inherit;font-size:14px">بند کریں</button></div>';
+  document.body.appendChild(o);
+  const close=()=>o.remove();
+  o.querySelector('#cfShare').onclick=()=>{ close(); sendPoster(); };
+  o.querySelector('#cfSave').onclick=()=>{ savePosterFile(); };
+  o.querySelector('#cfChat').onclick=()=>{ close(); savePosterFile(); openChatOnly(num); };
+  o.querySelector('#cfX').onclick=close;
+}
+async function openChatWithPoster(num){
+  /* (DDL#053/055) بٹن دبتے ہی تصویر کا Promise سیدھا کلپ بورڈ کو؛ کامیاب ہو تو اینڈرائیڈ intent سے اسی نمبر کی چیٹ۔
+     ناکام ہو تو وجہ (خرابی کا نام) دکھا کر شیئر / محفوظ / چیٹ کے بٹن — خالی چیٹ خاموشی سے نہیں کھلتی */
+  let copied=false, err='';
+  const fullP = _rp ? _rp.then(()=>posterBlob) : (posterBlob ? Promise.resolve(posterBlob) : refreshPoster().then(()=>posterBlob));
+  /* (DDL#055) کلپ بورڈ کے لیے چھوٹی کاپی (720×1280) — 1080×1920 والی بڑی تصویر فون کا کلپ بورڈ اکثر قبول نہیں کرتا / دیر لگاتا ہے؛ واٹس ایپ ویسے بھی تصویر چھوٹی کرتا ہے */
+  const blobPromise = fullP.then(async b=>{
+    try{
+      const bm=await createImageBitmap(b), w=720, h=Math.round(bm.height*w/bm.width);
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(bm,0,0,w,h);
+      const sm=await new Promise(r=>c.toBlob(r,'image/png'));
+      return sm||b;
+    }catch(e){ return b; }
+  });
+  try{
+    if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) err='NoClipboardAPI';
+    else{
+      await Promise.race([
+        navigator.clipboard.write([new ClipboardItem({'image/png':blobPromise})]).then(()=>{ copied=true; }),
+        new Promise((res)=>setTimeout(()=>{ if(!copied) err='Timeout8s'; res(); },8000))
+      ]);
+    }
+  }catch(e){ err=((e&&e.name)||'Error')+(e&&e.message?': '+e.message:''); }
+  if(!copied){
+    copyStat('❌ آخری کوشش: کاپی نہیں ہوئی ('+(err||'?')+')',false);
+    copyFailBox(err||'?',num);
+    return;
+  }
+  copyStat('✅ آخری کوشش: پوسٹر کاپی ہو گیا — چیٹ میں لکھنے کی جگہ دبا کر Paste کریں',true);
+  toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں');
+  await new Promise(r=>setTimeout(r,500));   // کاپی پوری طرح لگنے دیں، پھر چیٹ کھولیں
+  openChatOnly(num);
 }
 function sendMain(){
   const p=getPerson(currentPersonId), num=waNumber(p&&p.phone);
@@ -3179,6 +3209,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#054" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#055" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
