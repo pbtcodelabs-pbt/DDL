@@ -1093,8 +1093,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#052";
-const UPDATE_NOTE='↩️ DDL#052: مالک کے حکم سے ایپ پھر DDL#035 والی (پوسٹر کاپی ہو کر زمان کی چیٹ — ایک ٹچ)؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#053";
+const UPDATE_NOTE='📤 DDL#053: پوسٹر بھیجنا GG کھاتہ بک والے طریقے پر — بٹن دبتے ہی تصویر کاپی ہو کر اسی بندے کی چیٹ کھلتی ہے؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -2933,33 +2933,32 @@ function dataUrlToBlob(u){
   return new Blob([a],{type:'image/png'});
 }
 async function openChatWithPoster(num){
-  /* (DDL#035) پوسٹر تازہ بنے، کلپ بورڈ میں کاپی ہو (ضرورت پر دوبارہ کوشش)، تب چیٹ کھلے۔
-     کاپی نہ ہو تو خرابی کا نام دکھے اور شیئر کھل جائے — خالی چیٹ نہ کھلے */
-  let err='', ok=false;
-  try{ window.focus(); }catch(e){}
-  try{ await refreshPoster(); }catch(e){ err='PosterBuild'; }
-  for(let i=0;i<2 && !ok && posterBlob;i++){
-    try{
-      if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) throw {name:'NoClipboard'};
-      await navigator.clipboard.write([new ClipboardItem({'image/png':posterBlob})]);
-      ok=true; err='';
-    }catch(e){
-      err=(e&&e.name)||'Error';
-      try{ window.focus(); }catch(x){}
-      await new Promise(r=>setTimeout(r,250));
+  /* (DDL#053) GG کھاتہ بک والا طریقہ: بٹن دبتے ہی (بغیر کسی انتظار کے) تصویر کا Promise سیدھا کلپ بورڈ کو دیا جاتا ہے،
+     تاکہ انگلی کے ٹچ کی اجازت ضائع نہ ہو؛ پھر اینڈرائیڈ پر intent سے اسی نمبر کی چیٹ کھلتی ہے۔
+     کاپی نہ ہو تو پوسٹر فون میں محفوظ ہو جاتا ہے — چیٹ میں 📎 سے لگائیں */
+  let copied=false;
+  const blobPromise = _rp ? _rp.then(()=>posterBlob) : (posterBlob ? Promise.resolve(posterBlob) : refreshPoster().then(()=>posterBlob));
+  try{
+    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+      await Promise.race([
+        navigator.clipboard.write([new ClipboardItem({'image/png':blobPromise})]).then(()=>{ copied=true; }),
+        new Promise(res=>setTimeout(res,1500))
+      ]);
     }
+  }catch(e){}
+  if(!copied){
+    try{ const b=posterBlob||await blobPromise; if(b) downloadBlob(b,posterName); }catch(e){}
   }
-  if(!ok){
-    toast('کاپی نہ ہو سکی ('+(err||'?')+') — شیئر کھل رہا ہے');
-    await sendPoster();
+  toast(copied ? '📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں' : '📎 پوسٹر فون میں محفوظ ہو گیا — چیٹ میں 📎 دبا کر گیلری سے لگائیں');
+  const webUrl='https://wa.me/'+num;
+  if(/Android/i.test(navigator.userAgent)){
+    // اینڈرائیڈ: intent سے سیدھا WhatsApp / WhatsApp Business کی اسی نمبر والی چیٹ؛ ایپ نہ ہو تو wa.me
+    location.href='intent://send/?phone='+num+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(webUrl)+';end';
     return;
   }
-  toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں');
-  await new Promise(r=>setTimeout(r,700));
-  const appUrl='whatsapp://send?phone='+num, webUrl='https://wa.me/'+num;
   let left=false; const onHide=()=>{ if(document.hidden) left=true; };
   document.addEventListener('visibilitychange',onHide);
-  try{ location.href=appUrl; }catch(e){}
+  try{ location.href='whatsapp://send?phone='+num; }catch(e){}
   setTimeout(()=>{
     document.removeEventListener('visibilitychange',onHide);
     if(!left && !document.hidden){ const a=document.createElement('a'); a.href=webUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
@@ -3169,6 +3168,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#052" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#053" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
