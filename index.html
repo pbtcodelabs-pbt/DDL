@@ -817,7 +817,7 @@
   </div>
   <div class="export-row">
     <button class="btn-print" onclick="doPrint()">🖨️ پرنٹ / پی ڈی ایف</button>
-    <button class="btn-whatsapp" onclick="shareWhatsApp()">📤 واٹس ایپ پوسٹر</button>
+    <button class="btn-whatsapp" onclick="posterHighlight=null;openPoster(false,'inv')">🥛 دودھ حاضری کی دعوت</button>
   </div>
  </div>
 </div>
@@ -1001,20 +1001,23 @@
         <div id="pn-gen" style="display:none">
           <div class="theme-row" id="themeRow"></div>
           <div class="theme-name" id="themeName"></div>
-          <div class="field-label" style="text-align:center;font-size:13px">آئندہ حاضری کتنے دن بعد؟</div>
-          <div class="chip-row" id="gapRow" style="justify-content:center"></div>
-          <div class="next-adj">
-            <button type="button" onclick="shiftNext(-1)">− ایک دن</button>
-            <label class="next-show" title="تاریخ خود چنیں"><span id="nextShow"></span> 📅
-              <input type="date" id="nextPick" onchange="pickNextDate(this.value)"></label>
-            <button type="button" onclick="shiftNext(1)">+ ایک دن</button>
-          </div>
           <div class="hint" id="chatHint" style="text-align:center;margin-top:6px;display:none">چیٹ کھلنے پر لکھنے والی جگہ کو دبا کر رکھیں ← <b>Paste / چسپاں</b> — پوسٹر لگ جائے گا، پھر بھیجیں</div>
           <div class="ed-row" style="justify-content:center;margin-top:8px"><button class="ed-b" id="edResetAll" onclick="pstResetAll()">🗑 ساری ایڈیٹنگ ڈیفالٹ</button></div>
         </div>
         <div id="pn-dyn"></div>
       </div>
     </div>
+    <div id="invCtl" style="display:none">
+      <div class="field-label" style="text-align:center;font-size:13px">آئندہ حاضری کتنے دن بعد؟</div>
+      <div class="chip-row" id="gapRow" style="justify-content:center"></div>
+      <div class="next-adj">
+            <button type="button" onclick="shiftNext(-1)">− ایک دن</button>
+            <label class="next-show" title="تاریخ خود چنیں"><span id="nextShow"></span> 📅
+              <input type="date" id="nextPick" onchange="pickNextDate(this.value)"></label>
+            <button type="button" onclick="shiftNext(1)">+ ایک دن</button>
+          </div>
+    </div>
+    <div id="cbBox" style="display:none;margin:8px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);text-align:center;font-size:14px;line-height:1.7"></div>
     <div id="msgCtl" style="display:none">
       <div class="ctl-label">🖼️ پس منظر</div><div class="theme-row sw" id="msgBgRow"></div>
       <div class="ctl-label">🟩 درمیان والا پوسٹر</div><div class="theme-row sw" id="msgPanelRow"></div>
@@ -1093,8 +1096,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#055";
-const UPDATE_NOTE='🔎 DDL#055: پوسٹر کاپی ناکام ہو تو وجہ اور شیئر / محفوظ کے بٹن؛ کامیاب ہو تو پوسٹر پیج پر لکھا رہتا ہے؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#056";
+const UPDATE_NOTE='🆕 DDL#056: حاضری پوسٹر میں صرف آج کا دودھ اور کل بقایہ (بڑا)؛ نئی «دودھ حاضری کی دعوت» کا الگ پوسٹر؛ پوسٹر کلپ بورڈ کی نئی ترتیب — ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -2584,7 +2587,7 @@ function swatches(list,cur,key,bgOf){
   return list.map(o=>`<button type="button" class="${o.id===cur?'active':''}" title="${o.name}" style="background:${bgOf(o)}" onclick="pickMsg('${key}','${o.id}')">${o.id==='none'?'✕':''}</button>`).join('');
 }
 function renderMsgCtl(){
-  if(!posterMsg) return;
+  if(!posterMsg || posterMsg==='inv') return;
   const s=msgStyle(posterMsg);
   document.getElementById('msgBgRow').innerHTML=swatches(POSTER_THEMES,s.bg,'bg',t=>`linear-gradient(135deg,${t.bg},${t.bg2})`);
   document.getElementById('msgPanelRow').innerHTML=swatches(MSG_PANELS,s.panel,'panel',t=>`linear-gradient(180deg,${t.c[0]},${t.c[1]})`);
@@ -2758,7 +2761,8 @@ function drawMsgPoster(kind){
 }
 function drawPoster(){
   if(posterMsg==='pay') return drawPayPoster();
-  if(posterMsg) return drawMsgPoster(posterMsg);
+  if(posterMsg && posterMsg!=='inv') return drawMsgPoster(posterMsg);
+  const INV=(posterMsg==='inv');
   const T=posterTheme(), D=posterData(), p=D.p;
   const W=1080, H=1920, M=48, cw=W-2*M, xR=W-M-40, xL=M+40;
   const c=document.createElement('canvas'); c.width=W; c.height=H;
@@ -2785,13 +2789,14 @@ function drawPoster(){
   // اوپر کا ڈبہ
   let y=46;
   pbox(ctx,'head',M,y,cw,320,40,{g:[T.h1,T.h2],bd:'solid',bdc:'rgba(255,255,255,.35)',bdi:14,lw:3});
-  prow(ctx,'head','hl',[{t:'دودھ کا حساب',f:ur(38),c:'#fff',y:y+82}],W/2,'center');
+  prow(ctx,'head','hl',[{t:INV?'دودھ حاضری کی دعوت':'دودھ کا حساب',f:ur(38),c:'#fff',y:y+82}],W/2,'center');
   { const nmT=p?p.name:'کھاتہ', sz=fitFont(ctx,nmT,100,F_KSH,cw-80);
     prow(ctx,'head','hn',[{t:nmT,f:sz+'px '+F_KSH,c:'#fff',y:y+212}],W/2,'center'); }
-  { const ai=dateInfo(parseDk(D.anchor)), yy=y+282;
+  { const ai=dateInfo(INV?new Date():parseDk(D.anchor)), yy=y+282;
     prow(ctx,'head','hd',[{t:'تاریخ:',f:ur(34),c:'#fff',y:yy},{t:String(ai.d),f:nm(34,true),c:'#fff',y:yy},{t:ai.m,f:ur(34),c:'#fff',y:yy},{t:String(ai.y),f:nm(32),c:'#fff',y:yy}],W/2,'center'); }
   y+=320+30;
 
+  if(!INV){
   // درمیان میں وصولی
   if(D.paid){
     const ph=120; card(y,ph,T.dark?'#14402C':'#E8F8EE','#3BC17E');
@@ -2799,45 +2804,57 @@ function drawPoster(){
     drawParts(ctx,[{t:fmt(D.paid),f:nm(46,true),c:T.dark?'#8CF0BA':'#15803D',y:y+78}],xL,'left');
     y+=ph+24;
   }
-
-  // آج کی حاضری
+  const A=H-110-y-30;
+  const th=D.todayEv? Math.floor(A*0.62) : 0, tt=A-th;
+  // آج کی حاضری — بڑا: آج آپ کا دودھ ... کلو تھا، ... روپے ریٹ کے حساب سے ... روپے بن گئے
   if(D.todayEv){
-    const ph=250; pbox(ctx,'today',M,y,cw,ph,34,{fill:T.card,bd:'solid',bdc:T.acc,bdi:0,lw:3});
+    const ph=th, kv=Math.min(1,ph/820), R=v=>Math.round(v*kv), o={fit:cw-90,gap:18,shadow:0};
+    pbox(ctx,'today',M,y,cw,ph,34,{fill:T.card,bd:'solid',bdc:T.acc,bdi:0,lw:3});
     prow(ctx,'today','tp',[{t:'آج کی حاضری',f:ur(34),c:'#fff',y:y+66}],W-M-24-28,'right',{plate:T.acc,px:28,py:8});
-    const i=dateInfo(parseDk(D.todayEv.date)), yd=y+148;
-    prow(ctx,'today','td',[{t:String(i.d),f:nm(40,true),c:T.ink,y:yd},{t:i.m,f:ur(38),c:T.ink,y:yd},{t:String(i.y),f:nm(36),c:T.ink,y:yd},{t:'، بروز '+i.dow,f:ur(38),c:T.ink,y:yd}],xR,'right');
-    prow(ctx,'today','tx',col(entryDetail(D.todayEv.e,p),T.ink,y+218),xR,'right');
-    y+=ph+24;
-  }
-
-  // کل بقایہ
-  { const ph=210;
-    pbox(ctx,'total',M,y,cw,ph,34,{g:[T.h1,T.h2]});
-    const f=[{t:fmt(D.prevBal),f:nm(34),c:'rgba(255,255,255,.9)'}];
-    if(D.paid) f.push({t:'−',f:nm(34),c:'#fff'},{t:fmt(D.paid),f:nm(34),c:'rgba(255,255,255,.9)'});
-    if(D.todayAmt) f.push({t:'+',f:nm(34),c:'#fff'},{t:fmt(D.todayAmt),f:nm(34),c:'rgba(255,255,255,.9)'});
-    f.forEach(pt=>pt.y=y+60);
-    prow(ctx,'total','tf',f.slice().reverse(),xL,'left',{gap:12});
-    prow(ctx,'total','tl',[{t:'کل بقایہ',f:'64px '+F_KSH,c:'#fff',y:y+160}],xR,'right');
-    prow(ctx,'total','ta',[{t:fmt(D.total),f:nm(78,true),c:'#fff',y:y+168},{t:'روپے',f:ur(38),c:'#fff',y:y+168}],xL,'left');
+    const i=dateInfo(parseDk(D.todayEv.date)), yd=y+R(150), e=D.todayEv.e, its=dayItems(e);
+    prow(ctx,'today','td',[{t:String(i.d),f:nm(R(44),true),c:T.ink,y:yd},{t:i.m,f:ur(R(42)),c:T.ink,y:yd},{t:String(i.y),f:nm(R(40)),c:T.ink,y:yd},{t:'، بروز '+i.dow,f:ur(R(42)),c:T.ink,y:yd}],xR,'right',o);
+    const simple=(its.length===1 && e.mode==='qty' && !e.src && !e.items);
+    if(simple){
+      prow(ctx,'today','t1',[{t:'آج آپ کا دودھ',f:ur(R(66)),c:T.ink,y:y+R(290)}],W/2,'center',o);
+      prow(ctx,'today','t2',[{t:String(e.qty),f:nm(R(190),true),c:T.acc,y:y+R(470)},{t:(p?p.unit:''),f:ur(R(110)),c:T.ink,y:y+R(470)},{t:'تھا',f:ur(R(80)),c:T.ink,y:y+R(470)}],W/2,'center',o);
+      prow(ctx,'today','t3',[{t:fmt(e.price),f:nm(R(120),true),c:T.acc,y:y+R(610)},{t:'روپے ریٹ کے حساب سے',f:ur(R(60)),c:T.ink,y:y+R(610)}],W/2,'center',o);
+      prow(ctx,'today','t4',[{t:fmt(e.total),f:nm(R(170),true),c:T.acc,y:y+R(780)},{t:'روپے بن گئے',f:ur(R(76)),c:T.ink,y:y+R(780)}],W/2,'center',o);
+    } else {
+      prow(ctx,'today','t1',[{t:'آج آپ کا دودھ',f:ur(R(66)),c:T.ink,y:y+R(290)}],W/2,'center',o);
+      prow(ctx,'today','tx',col(entryDetail(e,p),T.ink,y+R(520)),W/2,'center',o);
+      prow(ctx,'today','t4',[{t:fmt(e.total),f:nm(R(170),true),c:T.acc,y:y+R(780)},{t:'روپے بن گئے',f:ur(R(76)),c:T.ink,y:y+R(780)}],W/2,'center',o);
+    }
     y+=ph+30;
   }
-
-  // آئندہ حاضری کی درخواست — بڑا اور موٹا
+  // کل بقایہ — بڑا
+  { const ph=tt, kv=Math.min(1.3,ph/520), R=v=>Math.round(v*kv);
+    pbox(ctx,'total',M,y,cw,ph,34,{g:[T.h1,T.h2]});
+    const f=[{t:fmt(D.prevBal),f:nm(R(44)),c:'rgba(255,255,255,.9)'}];
+    if(D.paid) f.push({t:'−',f:nm(R(44)),c:'#fff'},{t:fmt(D.paid),f:nm(R(44)),c:'rgba(255,255,255,.9)'});
+    if(D.todayAmt) f.push({t:'+',f:nm(R(44)),c:'#fff'},{t:fmt(D.todayAmt),f:nm(R(44)),c:'rgba(255,255,255,.9)'});
+    f.forEach(pt=>pt.y=y+Math.round(ph*.50));
+    prow(ctx,'total','tf',f.slice().reverse(),W/2,'center',{gap:14,fit:cw-90});
+    prow(ctx,'total','tl',[{t:'آپ کا کل بقایہ',f:R(84)+'px '+F_KSH,c:'#fff',y:y+Math.round(ph*.26)}],W/2,'center',{fit:cw-90});
+    prow(ctx,'total','ta',[{t:fmt(D.total),f:nm(R(160),true),c:'#fff',y:y+Math.round(ph*.86)},{t:'روپے',f:ur(R(64)),c:'#fff',y:y+Math.round(ph*.86)}],W/2,'center',{fit:cw-90,gap:16});
+    y+=ph+30;
+  }
+  } else {
+  // دودھ حاضری کی دعوت — پورا بڑا
   { const ph=Math.max(420,H-110-y);
     pbox(ctx,'req',M,y,cw,ph,40,{g:T.req,bd:'dash',bdc:'rgba(255,255,255,.55)',bdi:18,lw:4,dash:[16,12]});
-    const ni=dateInfo(D.next), kv=Math.min(1,(ph-90)/640), R=v=>Math.round(v*kv);
+    const ni=dateInfo(D.next), kv=Math.min(1.6,(ph-120)/640), R=v=>Math.round(v*kv);
     const top=y+(ph-640*kv)/2, o={shadow:1,gap:22,fit:cw-110};
-    prow(ctx,'req','rt',[{t:'آئندہ حاضری کی درخواست',f:R(72)+'px '+F_KSH,c:'#fff',y:top+R(60),wt:2}],W/2,'center',o);
+    prow(ctx,'req','rt',[{t:'دودھ حاضری کی دعوت',f:R(72)+'px '+F_KSH,c:'#fff',y:top+R(60),wt:2}],W/2,'center',o);
     prow(ctx,'req','rd',[{t:'بروز',f:R(84)+'px '+F_UR,c:'#fff',y:top+R(250),wt:2},{t:ni.dow,f:R(170)+'px '+F_UR,c:'#fff',y:top+R(250),wt:2}],W/2,'center',o);
     prow(ctx,'req','rdt',[{t:String(ni.d),f:'bold '+R(230)+'px '+F_NUM,c:'#fff',y:top+R(500),wt:2},{t:ni.m,f:R(160)+'px '+F_UR,c:'#fff',y:top+R(500),wt:2},{t:String(ni.y),f:'bold '+R(120)+'px '+F_NUM,c:'#fff',y:top+R(500),wt:2}],W/2,'center',o);
     prow(ctx,'req','rf',[{t:'براہِ کرم اس دن دودھ دینے کے لیے تشریف لائیں',f:R(46)+'px '+F_UR,c:'#fff',y:top+R(600),wt:1}],W/2,'center',o);
     y+=ph;
   }
+  }
 
   prow(ctx,'page','ft',[{t:'کھاتہ بک',f:ur(30),c:'rgba(255,255,255,.85)',y:H-44}],W/2,'center');
 
-  posterName='khata-'+(p?p.name.replace(/\s+/g,'_'):'record')+'-'+D.anchor+'.png';
+  posterName='khata-'+(INV?'daawat-':'')+(p?p.name.replace(/\s+/g,'_'):'record')+'-'+D.anchor+'.png';
   return c;
 }
 
@@ -2897,9 +2914,11 @@ async function openPoster(autoSend,msg){
   posterMsg=msg||null;
   document.getElementById('edDock').style.display = posterMsg ? 'none' : '';
   document.getElementById('posterImg').onload=edPos;
-  document.getElementById('msgCtl').style.display = posterMsg ? '' : 'none';
+  document.getElementById('msgCtl').style.display = (posterMsg && posterMsg!=='inv') ? '' : 'none';
+  document.getElementById('invCtl').style.display = (posterMsg==='inv') ? '' : 'none';
+  cbHide();
   renderMsgCtl();
-  document.getElementById('posterTitle').textContent = posterMsg==='come' ? 'آج تشریف لائیں' : posterMsg==='no' ? 'آج نہ آئیں' : posterMsg==='pay' ? 'ادائیگی کی اطلاع' : 'حاضری پوسٹر';
+  document.getElementById('posterTitle').textContent = posterMsg==='come' ? 'آج تشریف لائیں' : posterMsg==='no' ? 'آج نہ آئیں' : posterMsg==='pay' ? 'ادائیگی کی اطلاع' : posterMsg==='inv' ? 'دودھ حاضری کی دعوت' : 'حاضری پوسٹر';
   const p=getPerson(currentPersonId);
   const num=waNumber(p&&p.phone);
   renderThemeRow();
@@ -2932,84 +2951,68 @@ function dataUrlToBlob(u){
   for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i);
   return new Blob([a],{type:'image/png'});
 }
-function openChatOnly(num){
-  const webUrl='https://wa.me/'+num;
-  if(/Android/i.test(navigator.userAgent)){
-    // اینڈرائیڈ: intent سے سیدھا WhatsApp / WhatsApp Business کی اسی نمبر والی چیٹ؛ ایپ نہ ہو تو wa.me
-    location.href='intent://send/?phone='+num+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(webUrl)+';end';
-    return;
-  }
+/* (DDL#056) پوسٹر کلپ بورڈ + چیٹ۔ اہم: کلپ بورڈ کی کاپی بٹن دباتے ہی (بغیر کسی await کے) شروع ہوتی ہے،
+   اور تصویر کا Promise سیدھا ClipboardItem کو جاتا ہے (GG کا طریقہ)؛ چیٹ تب کھلتی ہے جب کاپی مکمل ہو جائے */
+let _cbNum='';
+function cbHide(){ const b=document.getElementById('cbBox'); if(b){ b.style.display='none'; b.innerHTML=''; } }
+function cbShow(html){ const b=document.getElementById('cbBox'); if(b){ b.innerHTML=html; b.style.display=''; } }
+function openWaChat(num){
+  const isAnd=/Android/i.test(navigator.userAgent||'');
   let left=false; const onHide=()=>{ if(document.hidden) left=true; };
   document.addEventListener('visibilitychange',onHide);
-  try{ location.href='whatsapp://send?phone='+num; }catch(e){}
+  try{
+    location.href = isAnd ? ('intent://send/?phone='+num+'#Intent;scheme=whatsapp;end') : ('https://wa.me/'+num);
+  }catch(e){}
   setTimeout(()=>{
     document.removeEventListener('visibilitychange',onHide);
-    if(!left && !document.hidden){ const a=document.createElement('a'); a.href=webUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
-  },1500);
+    if(!left && !document.hidden){ const a=document.createElement('a'); a.href='https://wa.me/'+num; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+  },1800);
 }
-/* (DDL#055) پوسٹر پیج پر آخری کوشش کا نتیجہ لکھا رہتا ہے — واٹس ایپ سے واپس آ کر پڑھا جا سکتا ہے */
-function copyStat(msg,ok){
-  let e=document.getElementById('copyStat');
-  if(!e){ const h=document.getElementById('chatHint'); if(!h) return; e=document.createElement('div'); e.id='copyStat'; e.style.cssText='text-align:center;margin-top:6px;font-weight:800;font-size:13px;direction:rtl'; h.insertAdjacentElement('afterend',e); }
-  e.style.color= ok?'#15803d':'#b91c1c'; e.textContent=msg; e.style.display='';
-}
-function copyFailBox(err,num){
-  let o=document.getElementById('copyFailBox'); if(o) o.remove();
-  o=document.createElement('div'); o.id='copyFailBox';
-  o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
-  o.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:18px;padding:16px;max-width:360px;width:100%;text-align:center;font-weight:800;line-height:1.8">'
-    +'<div style="font-size:17px">⚠️ پوسٹر کلپ بورڈ میں کاپی نہیں ہو سکا</div>'
-    +'<div style="font-size:12px;color:#64748b;direction:ltr;word-break:break-all;margin:4px 0 10px">'+String(err).replace(/</g,'&lt;')+'</div>'
-    +'<button type="button" id="cfShare" style="width:100%;padding:12px;margin:4px 0;border:0;border-radius:12px;background:#25D366;color:#fff;font:inherit;font-size:16px">↗️ شیئر کریں (واٹس ایپ چنیں، پھر زمان)</button>'
-    +'<button type="button" id="cfSave" style="width:100%;padding:12px;margin:4px 0;border:0;border-radius:12px;background:#e2e8f0;color:#0f172a;font:inherit;font-size:16px">💾 فون میں محفوظ کریں</button>'
-    +'<button type="button" id="cfChat" style="width:100%;padding:12px;margin:4px 0;border:0;border-radius:12px;background:#e2e8f0;color:#0f172a;font:inherit;font-size:16px">💬 صرف چیٹ کھولیں (📎 سے گیلری سے لگائیں)</button>'
-    +'<button type="button" id="cfX" style="width:100%;padding:8px;margin-top:4px;border:0;background:none;color:#64748b;font:inherit;font-size:14px">بند کریں</button></div>';
-  document.body.appendChild(o);
-  const close=()=>o.remove();
-  o.querySelector('#cfShare').onclick=()=>{ close(); sendPoster(); };
-  o.querySelector('#cfSave').onclick=()=>{ savePosterFile(); };
-  o.querySelector('#cfChat').onclick=()=>{ close(); savePosterFile(); openChatOnly(num); };
-  o.querySelector('#cfX').onclick=close;
-}
-async function openChatWithPoster(num){
-  /* (DDL#053/055) بٹن دبتے ہی تصویر کا Promise سیدھا کلپ بورڈ کو؛ کامیاب ہو تو اینڈرائیڈ intent سے اسی نمبر کی چیٹ۔
-     ناکام ہو تو وجہ (خرابی کا نام) دکھا کر شیئر / محفوظ / چیٹ کے بٹن — خالی چیٹ خاموشی سے نہیں کھلتی */
-  let copied=false, err='';
-  const fullP = _rp ? _rp.then(()=>posterBlob) : (posterBlob ? Promise.resolve(posterBlob) : refreshPoster().then(()=>posterBlob));
-  /* (DDL#055) کلپ بورڈ کے لیے چھوٹی کاپی (720×1280) — 1080×1920 والی بڑی تصویر فون کا کلپ بورڈ اکثر قبول نہیں کرتا / دیر لگاتا ہے؛ واٹس ایپ ویسے بھی تصویر چھوٹی کرتا ہے */
-  const blobPromise = fullP.then(async b=>{
-    try{
-      const bm=await createImageBitmap(b), w=720, h=Math.round(bm.height*w/bm.width);
-      const c=document.createElement('canvas'); c.width=w; c.height=h;
-      const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(bm,0,0,w,h);
-      const sm=await new Promise(r=>c.toBlob(r,'image/png'));
-      return sm||b;
-    }catch(e){ return b; }
+function shrinkPoster(blob){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(blob), im=new Image();
+    im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=720; c.height=1280; c.getContext('2d').drawImage(im,0,0,720,1280); URL.revokeObjectURL(u); c.toBlob(b=>b?res(b):rej(new Error('toBlob')),'image/png'); }catch(e){ rej(e); } };
+    im.onerror=()=>rej(new Error('img'));
+    im.src=u;
   });
+}
+function openChatWithPoster(num){
+  _cbNum=num; cbHide();
+  try{ window.focus(); }catch(e){}
+  if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)){ cbFail('NoClipboardAPI'); return; }
+  let first;
   try{
-    if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) err='NoClipboardAPI';
-    else{
-      await Promise.race([
-        navigator.clipboard.write([new ClipboardItem({'image/png':blobPromise})]).then(()=>{ copied=true; }),
-        new Promise((res)=>setTimeout(()=>{ if(!copied) err='Timeout8s'; res(); },8000))
-      ]);
-    }
-  }catch(e){ err=((e&&e.name)||'Error')+(e&&e.message?': '+e.message:''); }
-  if(!copied){
-    copyStat('❌ آخری کوشش: کاپی نہیں ہوئی ('+(err||'?')+')',false);
-    copyFailBox(err||'?',num);
-    return;
-  }
-  copyStat('✅ آخری کوشش: پوسٹر کاپی ہو گیا — چیٹ میں لکھنے کی جگہ دبا کر Paste کریں',true);
-  toast('📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں');
-  await new Promise(r=>setTimeout(r,500));   // کاپی پوری طرح لگنے دیں، پھر چیٹ کھولیں
-  openChatOnly(num);
+    /* ← ٹچ کے فوراً بعد، sync: تصویر کا Promise ClipboardItem میں */
+    const blobP = posterBlob ? Promise.resolve(posterBlob) : refreshPoster().then(()=>posterBlob);
+    first = navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]);
+  }catch(e){ cbFail((e&&e.name)||'Error'); return; }
+  first.then(()=>cbDone(num)).catch(async e1=>{
+    /* دوسری کوشش: چھوٹی تصویر (۷۲۰×۱۲۸۰) */
+    let name1=(e1&&e1.name)||'Error', ok=false, name2='';
+    try{ window.focus(); const sm=await shrinkPoster(posterBlob);
+      await navigator.clipboard.write([new ClipboardItem({'image/png':sm})]); ok=true; }
+    catch(e2){ name2=(e2&&e2.name)||'Error'; }
+    if(ok) cbDone(num); else cbFail(name1+(name2&&name2!==name1?' / '+name2:''));
+  });
+}
+function cbDone(num){
+  cbShow('✅ پوسٹر کاپی ہو گیا — چیٹ کھل رہی ہے، لکھنے کی جگہ دبا کر رکھیں ← <b>Paste</b>');
+  toast('📋 پوسٹر کاپی ہو گیا');
+  setTimeout(()=>openWaChat(num),250);
+}
+function cbFail(err){
+  cbShow('❌ کلپ بورڈ میں کاپی نہ ہو سکی<br><b dir="ltr" style="font-family:monospace;color:#FFD166">'+String(err).replace(/[<>&]/g,'')+'</b>'
+    +'<div style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap">'
+    +'<button class="btn-secondary" style="padding:8px 12px" onclick="sendPoster()">↗️ شیئر (واٹس ایپ چنیں)</button>'
+    +'<button class="btn-secondary" style="padding:8px 12px" onclick="savePosterFile()">💾 محفوظ</button>'
+    +(_cbNum?'<button class="btn-secondary" style="padding:8px 12px" onclick="openWaChat(_cbNum)">💬 چیٹ کھولیں</button>':'')
+    +'</div>');
 }
 function sendMain(){
   const p=getPerson(currentPersonId), num=waNumber(p&&p.phone);
   if(num) openChatWithPoster(num); else sendPoster();
 }
-function closePoster(){ closeBox('posterOverlay'); }
+function closePoster(){ closeBox('posterOverlay'); cbHide(); }
 function shareWhatsApp(){ posterHighlight=null; openPoster(false); }
 function canShareFile(){
   try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]})); }catch(e){ return false; }
@@ -3209,6 +3212,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#055" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#056" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
