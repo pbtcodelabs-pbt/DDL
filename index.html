@@ -1034,7 +1034,7 @@
   </div>
 </div>
 
-<!-- (DDL#058) نیا حاضری پوسٹر -->
+<!-- (DDL#059) نیا حاضری پوسٹر -->
 <div class="overlay" id="ddPosterOverlay" onclick="if(event.target===this)closeBox('ddPosterOverlay')">
   <div class="modal">
     <div class="modal-head"><h2>آج کا پوسٹر</h2><button class="close" onclick="closeBox('ddPosterOverlay')">✕</button></div>
@@ -1044,6 +1044,8 @@
       <button class="btn-secondary" onclick="ddShare()" style="flex:0 0 auto;padding:0 14px">↗️ شیئر</button>
       <button class="btn-secondary" onclick="ddSave()" style="flex:0 0 auto;padding:0 14px">💾</button>
     </div>
+    <div style="display:flex;gap:8px;margin:8px 0 0"><button class="btn-secondary" style="flex:1;padding:10px" onclick="ddCopyOnly()">📋 صرف کاپی (ٹیسٹ)</button><button class="btn-secondary" style="flex:1;padding:10px" onclick="ddChatOnly()">💬 صرف چیٹ کھولیں</button></div>
+    <div id="ddDiag" dir="ltr" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);font:12px/1.6 monospace;word-break:break-all"></div>
     <div class="hint" id="ddHint" style="text-align:center;margin-top:6px">چیٹ کھلنے پر لکھنے کی جگہ دبا کر رکھیں ← <b>Paste</b> — پھر بھیجیں</div>
   </div>
 </div>
@@ -1110,8 +1112,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#058";
-const UPDATE_NOTE='🆕 DDL#058: نیا سادہ پوسٹر (پچھلا بقایہ + آج کا دودھ × ریٹ = رقم + کل بقایہ)؛ چیٹ میں بھیجنا GG کھاتہ والے طریقے پر؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#059";
+const UPDATE_NOTE='🔎 DDL#059: پوسٹر کے ڈبے میں کلپ بورڈ کی جانچ (وجہ سکرین پر لکھی رہتی ہے) اور «صرف کاپی» کا ٹیسٹ بٹن؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -2832,7 +2834,7 @@ function refreshPoster(){
 }
 
 async function openPoster(autoSend,msg){
-  if(!msg || msg==='inv') return;   /* (DDL#058) حاضری/دعوت پوسٹر ختم */
+  if(!msg || msg==='inv') return;   /* (DDL#059) حاضری/دعوت پوسٹر ختم */
   posterMsg=msg||null;
   document.getElementById('edDock').style.display = posterMsg ? 'none' : '';
   document.getElementById('posterImg').onload=edPos;
@@ -2873,10 +2875,10 @@ function dataUrlToBlob(u){
   for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i);
   return new Blob([a],{type:'image/png'});
 }
-/* (DDL#058) پوسٹر کلپ بورڈ + چیٹ۔ اہم: کلپ بورڈ کی کاپی بٹن دباتے ہی (بغیر کسی await کے) شروع ہوتی ہے،
+/* (DDL#059) پوسٹر کلپ بورڈ + چیٹ۔ اہم: کلپ بورڈ کی کاپی بٹن دباتے ہی (بغیر کسی await کے) شروع ہوتی ہے،
    اور تصویر کا Promise سیدھا ClipboardItem کو جاتا ہے (GG کا طریقہ)؛ چیٹ تب کھلتی ہے جب کاپی مکمل ہو جائے */
 function cbHide(){ const b=document.getElementById('cbBox'); if(b){ b.style.display='none'; b.innerHTML=''; } }
-/* (DDL#058) GG کھاتہ کا طریقہ (_dgOpenCustChat) — blobPromise: تصویر کا Promise<Blob>؛ بٹن دباتے ہی سیدھا ClipboardItem کو */
+/* (DDL#059) GG کھاتہ کا طریقہ (_dgOpenCustChat) — blobPromise: تصویر کا Promise<Blob>؛ بٹن دباتے ہی سیدھا ClipboardItem کو */
 async function ddOpenChat(num, blobPromise, saveFn){
   let copied=false, err='';
   try{
@@ -2886,7 +2888,9 @@ async function ddOpenChat(num, blobPromise, saveFn){
         new Promise(function(res){ setTimeout(res,1500); })
       ]);
     } else err='NoClipboardAPI';
-  }catch(e){ err=(e&&e.name)||'Error'; }
+  }catch(e){ err=((e&&e.name)||'Error')+(e&&e.message?': '+e.message:''); }
+  if(!copied && !err) err='Timeout1500ms';
+  try{ ddReport(copied,err); }catch(e){}
   if(!copied && saveFn){ try{ saveFn(); }catch(e){} }
   toast(copied ? '📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں' : '📎 پوسٹر فون میں محفوظ ہو گیا — چیٹ میں 📎 دبا کر گیلری سے لگائیں'+(err?' ('+err+')':''));
   const webUrl='https://wa.me/'+num;
@@ -2906,7 +2910,7 @@ function openChatWithPoster(num){
   ddOpenChat(num, posterBlob?Promise.resolve(posterBlob):refreshPoster().then(()=>posterBlob), ()=>{ if(posterBlob) downloadBlob(posterBlob,posterName); });
 }
 
-/* ===== (DDL#058) نیا حاضری پوسٹر: پچھلا بقایہ + آج کا دودھ × ریٹ = رقم + کل بقایہ ===== */
+/* ===== (DDL#059) نیا حاضری پوسٹر: پچھلا بقایہ + آج کا دودھ × ریٹ = رقم + کل بقایہ ===== */
 let ddBlobP=null, ddBlob=null, ddName='', ddNum='';
 function ddRow(ctx,parts,cx,y,maxW){
   const gap=16, sc=(f,k)=>f.replace(/(\d+(?:\.\d+)?)px/,(m,n)=>Math.round(n*k)+'px');
@@ -2967,12 +2971,39 @@ async function openDdPoster(){
   document.getElementById('ddWaBtn').textContent = ddNum ? ('📱 '+D.p.name+' کی چیٹ میں بھیجیں') : '📱 واٹس ایپ پر بھیجیں';
   document.getElementById('ddHint').style.display = ddNum ? '' : 'none';
   const img=document.getElementById('ddImg'); img.removeAttribute('src');
+  ddLast=''; ddPaint();
   openBox('ddPosterOverlay');
   try{ await posterFontsReady(); }catch(e){}
   const c=ddDraw(D);
   /* GG کی طرح: تصویر کا Promise ایک بار بنتا ہے، بٹن دباتے ہی کلپ بورڈ کو سیدھا دیا جاتا ہے */
   ddBlob=null; ddBlobP=new Promise(res=>c.toBlob(res,'image/png'));
   ddBlobP.then(b=>{ ddBlob=b; if(img._u) URL.revokeObjectURL(img._u); img._u=URL.createObjectURL(b); img.src=img._u; });
+}
+function ddInfo(){
+  const ua=navigator.userAgent||'', ch=/Chrome\/(\d+)/.exec(ua);
+  let mode='?'; try{ mode=matchMedia('(display-mode: standalone)').matches?'standalone':'browser'; }catch(e){}
+  return 'secure='+window.isSecureContext+' | mode='+mode+' | webview='+(/; wv\)|Version\/[\d.]+ Chrome/.test(ua))
+    +' | chrome='+(ch?ch[1]:'?')+' | ClipboardItem='+!!window.ClipboardItem+' | clip.write='+!!(navigator.clipboard&&navigator.clipboard.write)
+    +' | focus='+document.hasFocus()+' | origin='+location.protocol+'//'+location.host;
+}
+let ddLast='';
+function ddPaint(){ const d=document.getElementById('ddDiag'); if(d) d.innerHTML=ddInfo()+(ddLast?'<br><b>'+ddLast+'</b>':''); }
+function ddReport(ok,err){ ddLast=(ok?'RESULT: COPIED OK':'RESULT: FAILED -> '+String(err).replace(/[<>&]/g,''))+' @'+new Date().toLocaleTimeString('en-GB'); ddPaint(); }
+async function ddCopyOnly(){
+  if(!ddBlobP){ toast('پہلے پوسٹر بننے دیں'); return; }
+  let ok=false, err='';
+  try{
+    if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)) throw {name:'NoClipboardAPI',message:'ClipboardItem/clipboard.write missing'};
+    await navigator.clipboard.write([new ClipboardItem({'image/png':ddBlobP})]); ok=true;
+  }catch(e){ err=((e&&e.name)||'Error')+(e&&e.message?': '+e.message:''); }
+  ddReport(ok,err);
+  toast(ok?'📋 کاپی ہو گیا — اب کسی بھی چیٹ میں Paste کر کے دیکھیں':'❌ کاپی نہیں ہوا — نیچے وجہ لکھی ہے');
+}
+function ddChatOnly(){
+  if(!ddNum){ toast('اس کھاتے کا واٹس ایپ نمبر محفوظ نہیں'); return; }
+  const webUrl='https://wa.me/'+ddNum;
+  if(/Android/i.test(navigator.userAgent)) location.href='intent://send/?phone='+ddNum+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(webUrl)+';end';
+  else location.href='whatsapp://send?phone='+ddNum;
 }
 function ddSend(){
   if(!ddBlobP) return;
@@ -3195,6 +3226,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#058" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#059" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
