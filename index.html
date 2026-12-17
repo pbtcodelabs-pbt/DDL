@@ -816,8 +816,8 @@
     <button class="msg-no" onclick="openPoster(true,'no')">🚫 آج دودھ دینے نہ آئیں — ہم گھر پر نہیں</button>
   </div>
   <div class="export-row">
+    <button class="btn-whatsapp" onclick="posterHighlight=null;openDdPoster()">📤 آج کا پوسٹر</button>
     <button class="btn-print" onclick="doPrint()">🖨️ پرنٹ / پی ڈی ایف</button>
-    <button class="btn-whatsapp" onclick="posterHighlight=null;openPoster(false,'inv')">🥛 دودھ حاضری کی دعوت</button>
   </div>
  </div>
 </div>
@@ -1034,6 +1034,20 @@
   </div>
 </div>
 
+<!-- (DDL#058) نیا حاضری پوسٹر -->
+<div class="overlay" id="ddPosterOverlay" onclick="if(event.target===this)closeBox('ddPosterOverlay')">
+  <div class="modal">
+    <div class="modal-head"><h2>آج کا پوسٹر</h2><button class="close" onclick="closeBox('ddPosterOverlay')">✕</button></div>
+    <img id="ddImg" alt="پوسٹر" style="display:block;margin:6px auto;max-width:100%;height:auto;max-height:56vh;border-radius:14px;background:#fff;min-height:120px">
+    <div class="modal-actions send-bar">
+      <button class="btn-wa" id="ddWaBtn" onclick="ddSend()">📱 واٹس ایپ چیٹ میں بھیجیں</button>
+      <button class="btn-secondary" onclick="ddShare()" style="flex:0 0 auto;padding:0 14px">↗️ شیئر</button>
+      <button class="btn-secondary" onclick="ddSave()" style="flex:0 0 auto;padding:0 14px">💾</button>
+    </div>
+    <div class="hint" id="ddHint" style="text-align:center;margin-top:6px">چیٹ کھلنے پر لکھنے کی جگہ دبا کر رکھیں ← <b>Paste</b> — پھر بھیجیں</div>
+  </div>
+</div>
+
 <!-- Drive files Modal -->
 <div class="overlay" id="driveBox" style="z-index:56" onclick="if(event.target===this)closeBox('driveBox')">
   <div class="modal">
@@ -1096,8 +1110,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#056";
-const UPDATE_NOTE='🆕 DDL#056: حاضری پوسٹر میں صرف آج کا دودھ اور کل بقایہ (بڑا)؛ نئی «دودھ حاضری کی دعوت» کا الگ پوسٹر؛ پوسٹر کلپ بورڈ کی نئی ترتیب — ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#058";
+const UPDATE_NOTE='🆕 DDL#058: نیا سادہ پوسٹر (پچھلا بقایہ + آج کا دودھ × ریٹ = رقم + کل بقایہ)؛ چیٹ میں بھیجنا GG کھاتہ والے طریقے پر؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -2068,7 +2082,7 @@ function confirmSave(){
   toast('✅ '+fmt(entry.total)+' روپے جمع ہو گئے');
   const dayTot=(loadPMonth(currentPersonId,viewYear,viewMonth).entries[dk(viewYear,viewMonth,day)]||{}).total||entry.total;
   posterHighlight={type:'entry',day,total:dayTot};
-  openPoster(true);
+  openDdPoster();
 }
 
 function deleteEntry(){
@@ -2762,100 +2776,7 @@ function drawMsgPoster(kind){
 function drawPoster(){
   if(posterMsg==='pay') return drawPayPoster();
   if(posterMsg && posterMsg!=='inv') return drawMsgPoster(posterMsg);
-  const INV=(posterMsg==='inv');
-  const T=posterTheme(), D=posterData(), p=D.p;
-  const W=1080, H=1920, M=48, cw=W-2*M, xR=W-M-40, xL=M+40;
-  const c=document.createElement('canvas'); c.width=W; c.height=H;
-  const ctx=c.getContext('2d'); ctx.direction='rtl'; ctx.textBaseline='alphabetic';
-  PHITS=[];
-
-  /* پورا پس منظر */
-  { const S=PST.b.page||{}, c1=S.bg||T.bg, c2=S.bg2||(S.bg?S.bg:T.bg2);
-    const bgG=ctx.createLinearGradient(0,0,W,H); bgG.addColorStop(0,c1); bgG.addColorStop(1,c2);
-    ctx.fillStyle=bgG; ctx.fillRect(0,0,W,H);
-    ctx.globalAlpha=.13; ctx.fillStyle='#fff';
-    ctx.beginPath(); ctx.arc(W-40,H-260,230,0,7); ctx.fill();
-    ctx.beginPath(); ctx.arc(60,H*0.42,160,0,7); ctx.fill();
-    ctx.globalAlpha=1;
-    if(S.bd && S.bd!=='none') drawBorder(ctx,S.bd,22,22,W-44,H-44,40,S.bdc||'#fff');
-    PHITS.push({k:'b',id:'page',r:[0,0,W,H]}); }
-
-  function card(y,h,fill,stroke){
-    ctx.fillStyle=fill; roundRect(ctx,M,y,cw,h,34); ctx.fill();
-    if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=3; roundRect(ctx,M,y,cw,h,34); ctx.stroke(); }
-  }
-  const col=(parts,cl,y)=>parts.map(pt=>({...pt,c:cl,y:y}));
-
-  // اوپر کا ڈبہ
-  let y=46;
-  pbox(ctx,'head',M,y,cw,320,40,{g:[T.h1,T.h2],bd:'solid',bdc:'rgba(255,255,255,.35)',bdi:14,lw:3});
-  prow(ctx,'head','hl',[{t:INV?'دودھ حاضری کی دعوت':'دودھ کا حساب',f:ur(38),c:'#fff',y:y+82}],W/2,'center');
-  { const nmT=p?p.name:'کھاتہ', sz=fitFont(ctx,nmT,100,F_KSH,cw-80);
-    prow(ctx,'head','hn',[{t:nmT,f:sz+'px '+F_KSH,c:'#fff',y:y+212}],W/2,'center'); }
-  { const ai=dateInfo(INV?new Date():parseDk(D.anchor)), yy=y+282;
-    prow(ctx,'head','hd',[{t:'تاریخ:',f:ur(34),c:'#fff',y:yy},{t:String(ai.d),f:nm(34,true),c:'#fff',y:yy},{t:ai.m,f:ur(34),c:'#fff',y:yy},{t:String(ai.y),f:nm(32),c:'#fff',y:yy}],W/2,'center'); }
-  y+=320+30;
-
-  if(!INV){
-  // درمیان میں وصولی
-  if(D.paid){
-    const ph=120; card(y,ph,T.dark?'#14402C':'#E8F8EE','#3BC17E');
-    drawParts(ctx,[{t:'✅ وصول ہوئے',f:ur(40),c:T.dark?'#8CF0BA':'#15803D',y:y+78}],xR,'right');
-    drawParts(ctx,[{t:fmt(D.paid),f:nm(46,true),c:T.dark?'#8CF0BA':'#15803D',y:y+78}],xL,'left');
-    y+=ph+24;
-  }
-  const A=H-110-y-30;
-  const th=D.todayEv? Math.floor(A*0.62) : 0, tt=A-th;
-  // آج کی حاضری — بڑا: آج آپ کا دودھ ... کلو تھا، ... روپے ریٹ کے حساب سے ... روپے بن گئے
-  if(D.todayEv){
-    const ph=th, kv=Math.min(1,ph/820), R=v=>Math.round(v*kv), o={fit:cw-90,gap:18,shadow:0};
-    pbox(ctx,'today',M,y,cw,ph,34,{fill:T.card,bd:'solid',bdc:T.acc,bdi:0,lw:3});
-    prow(ctx,'today','tp',[{t:'آج کی حاضری',f:ur(34),c:'#fff',y:y+66}],W-M-24-28,'right',{plate:T.acc,px:28,py:8});
-    const i=dateInfo(parseDk(D.todayEv.date)), yd=y+R(150), e=D.todayEv.e, its=dayItems(e);
-    prow(ctx,'today','td',[{t:String(i.d),f:nm(R(44),true),c:T.ink,y:yd},{t:i.m,f:ur(R(42)),c:T.ink,y:yd},{t:String(i.y),f:nm(R(40)),c:T.ink,y:yd},{t:'، بروز '+i.dow,f:ur(R(42)),c:T.ink,y:yd}],xR,'right',o);
-    const simple=(its.length===1 && e.mode==='qty' && !e.src && !e.items);
-    if(simple){
-      prow(ctx,'today','t1',[{t:'آج آپ کا دودھ',f:ur(R(66)),c:T.ink,y:y+R(290)}],W/2,'center',o);
-      prow(ctx,'today','t2',[{t:String(e.qty),f:nm(R(190),true),c:T.acc,y:y+R(470)},{t:(p?p.unit:''),f:ur(R(110)),c:T.ink,y:y+R(470)},{t:'تھا',f:ur(R(80)),c:T.ink,y:y+R(470)}],W/2,'center',o);
-      prow(ctx,'today','t3',[{t:fmt(e.price),f:nm(R(120),true),c:T.acc,y:y+R(610)},{t:'روپے ریٹ کے حساب سے',f:ur(R(60)),c:T.ink,y:y+R(610)}],W/2,'center',o);
-      prow(ctx,'today','t4',[{t:fmt(e.total),f:nm(R(170),true),c:T.acc,y:y+R(780)},{t:'روپے بن گئے',f:ur(R(76)),c:T.ink,y:y+R(780)}],W/2,'center',o);
-    } else {
-      prow(ctx,'today','t1',[{t:'آج آپ کا دودھ',f:ur(R(66)),c:T.ink,y:y+R(290)}],W/2,'center',o);
-      prow(ctx,'today','tx',col(entryDetail(e,p),T.ink,y+R(520)),W/2,'center',o);
-      prow(ctx,'today','t4',[{t:fmt(e.total),f:nm(R(170),true),c:T.acc,y:y+R(780)},{t:'روپے بن گئے',f:ur(R(76)),c:T.ink,y:y+R(780)}],W/2,'center',o);
-    }
-    y+=ph+30;
-  }
-  // کل بقایہ — بڑا
-  { const ph=tt, kv=Math.min(1.3,ph/520), R=v=>Math.round(v*kv);
-    pbox(ctx,'total',M,y,cw,ph,34,{g:[T.h1,T.h2]});
-    const f=[{t:fmt(D.prevBal),f:nm(R(44)),c:'rgba(255,255,255,.9)'}];
-    if(D.paid) f.push({t:'−',f:nm(R(44)),c:'#fff'},{t:fmt(D.paid),f:nm(R(44)),c:'rgba(255,255,255,.9)'});
-    if(D.todayAmt) f.push({t:'+',f:nm(R(44)),c:'#fff'},{t:fmt(D.todayAmt),f:nm(R(44)),c:'rgba(255,255,255,.9)'});
-    f.forEach(pt=>pt.y=y+Math.round(ph*.50));
-    prow(ctx,'total','tf',f.slice().reverse(),W/2,'center',{gap:14,fit:cw-90});
-    prow(ctx,'total','tl',[{t:'آپ کا کل بقایہ',f:R(84)+'px '+F_KSH,c:'#fff',y:y+Math.round(ph*.26)}],W/2,'center',{fit:cw-90});
-    prow(ctx,'total','ta',[{t:fmt(D.total),f:nm(R(160),true),c:'#fff',y:y+Math.round(ph*.86)},{t:'روپے',f:ur(R(64)),c:'#fff',y:y+Math.round(ph*.86)}],W/2,'center',{fit:cw-90,gap:16});
-    y+=ph+30;
-  }
-  } else {
-  // دودھ حاضری کی دعوت — پورا بڑا
-  { const ph=Math.max(420,H-110-y);
-    pbox(ctx,'req',M,y,cw,ph,40,{g:T.req,bd:'dash',bdc:'rgba(255,255,255,.55)',bdi:18,lw:4,dash:[16,12]});
-    const ni=dateInfo(D.next), kv=Math.min(1.6,(ph-120)/640), R=v=>Math.round(v*kv);
-    const top=y+(ph-640*kv)/2, o={shadow:1,gap:22,fit:cw-110};
-    prow(ctx,'req','rt',[{t:'دودھ حاضری کی دعوت',f:R(72)+'px '+F_KSH,c:'#fff',y:top+R(60),wt:2}],W/2,'center',o);
-    prow(ctx,'req','rd',[{t:'بروز',f:R(84)+'px '+F_UR,c:'#fff',y:top+R(250),wt:2},{t:ni.dow,f:R(170)+'px '+F_UR,c:'#fff',y:top+R(250),wt:2}],W/2,'center',o);
-    prow(ctx,'req','rdt',[{t:String(ni.d),f:'bold '+R(230)+'px '+F_NUM,c:'#fff',y:top+R(500),wt:2},{t:ni.m,f:R(160)+'px '+F_UR,c:'#fff',y:top+R(500),wt:2},{t:String(ni.y),f:'bold '+R(120)+'px '+F_NUM,c:'#fff',y:top+R(500),wt:2}],W/2,'center',o);
-    prow(ctx,'req','rf',[{t:'براہِ کرم اس دن دودھ دینے کے لیے تشریف لائیں',f:R(46)+'px '+F_UR,c:'#fff',y:top+R(600),wt:1}],W/2,'center',o);
-    y+=ph;
-  }
-  }
-
-  prow(ctx,'page','ft',[{t:'کھاتہ بک',f:ur(30),c:'rgba(255,255,255,.85)',y:H-44}],W/2,'center');
-
-  posterName='khata-'+(INV?'daawat-':'')+(p?p.name.replace(/\s+/g,'_'):'record')+'-'+D.anchor+'.png';
-  return c;
+  return drawMsgPoster(posterMsg||'come');
 }
 
 /* آئندہ حاضری کتنے دن بعد — ہر کھاتے کی اپنی (پہلے سے 3) */
@@ -2911,6 +2832,7 @@ function refreshPoster(){
 }
 
 async function openPoster(autoSend,msg){
+  if(!msg || msg==='inv') return;   /* (DDL#058) حاضری/دعوت پوسٹر ختم */
   posterMsg=msg||null;
   document.getElementById('edDock').style.display = posterMsg ? 'none' : '';
   document.getElementById('posterImg').onload=edPos;
@@ -2951,69 +2873,130 @@ function dataUrlToBlob(u){
   for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i);
   return new Blob([a],{type:'image/png'});
 }
-/* (DDL#056) پوسٹر کلپ بورڈ + چیٹ۔ اہم: کلپ بورڈ کی کاپی بٹن دباتے ہی (بغیر کسی await کے) شروع ہوتی ہے،
+/* (DDL#058) پوسٹر کلپ بورڈ + چیٹ۔ اہم: کلپ بورڈ کی کاپی بٹن دباتے ہی (بغیر کسی await کے) شروع ہوتی ہے،
    اور تصویر کا Promise سیدھا ClipboardItem کو جاتا ہے (GG کا طریقہ)؛ چیٹ تب کھلتی ہے جب کاپی مکمل ہو جائے */
-let _cbNum='';
 function cbHide(){ const b=document.getElementById('cbBox'); if(b){ b.style.display='none'; b.innerHTML=''; } }
-function cbShow(html){ const b=document.getElementById('cbBox'); if(b){ b.innerHTML=html; b.style.display=''; } }
-function openWaChat(num){
-  const isAnd=/Android/i.test(navigator.userAgent||'');
-  let left=false; const onHide=()=>{ if(document.hidden) left=true; };
-  document.addEventListener('visibilitychange',onHide);
+/* (DDL#058) GG کھاتہ کا طریقہ (_dgOpenCustChat) — blobPromise: تصویر کا Promise<Blob>؛ بٹن دباتے ہی سیدھا ClipboardItem کو */
+async function ddOpenChat(num, blobPromise, saveFn){
+  let copied=false, err='';
   try{
-    location.href = isAnd ? ('intent://send/?phone='+num+'#Intent;scheme=whatsapp;end') : ('https://wa.me/'+num);
-  }catch(e){}
-  setTimeout(()=>{
+    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+      await Promise.race([
+        navigator.clipboard.write([new ClipboardItem({'image/png':blobPromise})]).then(function(){ copied=true; }),
+        new Promise(function(res){ setTimeout(res,1500); })
+      ]);
+    } else err='NoClipboardAPI';
+  }catch(e){ err=(e&&e.name)||'Error'; }
+  if(!copied && saveFn){ try{ saveFn(); }catch(e){} }
+  toast(copied ? '📋 پوسٹر کاپی ہو گیا — چیٹ میں دبا کر رکھیں اور Paste کریں' : '📎 پوسٹر فون میں محفوظ ہو گیا — چیٹ میں 📎 دبا کر گیلری سے لگائیں'+(err?' ('+err+')':''));
+  const webUrl='https://wa.me/'+num;
+  if(/Android/i.test(navigator.userAgent)){
+    location.href='intent://send/?phone='+num+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(webUrl)+';end';
+    return;
+  }
+  let left=false; const onHide=function(){ if(document.hidden) left=true; };
+  document.addEventListener('visibilitychange',onHide);
+  try{ location.href='whatsapp://send?phone='+num; }catch(e){}
+  setTimeout(function(){
     document.removeEventListener('visibilitychange',onHide);
-    if(!left && !document.hidden){ const a=document.createElement('a'); a.href='https://wa.me/'+num; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
-  },1800);
-}
-function shrinkPoster(blob){
-  return new Promise((res,rej)=>{
-    const u=URL.createObjectURL(blob), im=new Image();
-    im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=720; c.height=1280; c.getContext('2d').drawImage(im,0,0,720,1280); URL.revokeObjectURL(u); c.toBlob(b=>b?res(b):rej(new Error('toBlob')),'image/png'); }catch(e){ rej(e); } };
-    im.onerror=()=>rej(new Error('img'));
-    im.src=u;
-  });
+    if(!left && !document.hidden){ const a=document.createElement('a'); a.href=webUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+  },1500);
 }
 function openChatWithPoster(num){
-  _cbNum=num; cbHide();
-  try{ window.focus(); }catch(e){}
-  if(!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write)){ cbFail('NoClipboardAPI'); return; }
-  let first;
-  try{
-    /* ← ٹچ کے فوراً بعد، sync: تصویر کا Promise ClipboardItem میں */
-    const blobP = posterBlob ? Promise.resolve(posterBlob) : refreshPoster().then(()=>posterBlob);
-    first = navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]);
-  }catch(e){ cbFail((e&&e.name)||'Error'); return; }
-  first.then(()=>cbDone(num)).catch(async e1=>{
-    /* دوسری کوشش: چھوٹی تصویر (۷۲۰×۱۲۸۰) */
-    let name1=(e1&&e1.name)||'Error', ok=false, name2='';
-    try{ window.focus(); const sm=await shrinkPoster(posterBlob);
-      await navigator.clipboard.write([new ClipboardItem({'image/png':sm})]); ok=true; }
-    catch(e2){ name2=(e2&&e2.name)||'Error'; }
-    if(ok) cbDone(num); else cbFail(name1+(name2&&name2!==name1?' / '+name2:''));
-  });
+  ddOpenChat(num, posterBlob?Promise.resolve(posterBlob):refreshPoster().then(()=>posterBlob), ()=>{ if(posterBlob) downloadBlob(posterBlob,posterName); });
 }
-function cbDone(num){
-  cbShow('✅ پوسٹر کاپی ہو گیا — چیٹ کھل رہی ہے، لکھنے کی جگہ دبا کر رکھیں ← <b>Paste</b>');
-  toast('📋 پوسٹر کاپی ہو گیا');
-  setTimeout(()=>openWaChat(num),250);
+
+/* ===== (DDL#058) نیا حاضری پوسٹر: پچھلا بقایہ + آج کا دودھ × ریٹ = رقم + کل بقایہ ===== */
+let ddBlobP=null, ddBlob=null, ddName='', ddNum='';
+function ddRow(ctx,parts,cx,y,maxW){
+  const gap=16, sc=(f,k)=>f.replace(/(\d+(?:\.\d+)?)px/,(m,n)=>Math.round(n*k)+'px');
+  const meas=k=>parts.reduce((t,pt)=>{ ctx.font=sc(pt.f,k); pt.w=ctx.measureText(pt.t).width; return t+pt.w; },0)+gap*(parts.length-1);
+  let k=1, tot=meas(1);
+  while(tot>maxW && k>0.4){ k-=0.05; tot=meas(k); }
+  ctx.textAlign='right'; let x=cx+tot/2;
+  parts.forEach(pt=>{ ctx.font=sc(pt.f,k); ctx.fillStyle=pt.c; ctx.fillText(pt.t,x,y); x-=pt.w+gap; });
 }
-function cbFail(err){
-  cbShow('❌ کلپ بورڈ میں کاپی نہ ہو سکی<br><b dir="ltr" style="font-family:monospace;color:#FFD166">'+String(err).replace(/[<>&]/g,'')+'</b>'
-    +'<div style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap">'
-    +'<button class="btn-secondary" style="padding:8px 12px" onclick="sendPoster()">↗️ شیئر (واٹس ایپ چنیں)</button>'
-    +'<button class="btn-secondary" style="padding:8px 12px" onclick="savePosterFile()">💾 محفوظ</button>'
-    +(_cbNum?'<button class="btn-secondary" style="padding:8px 12px" onclick="openWaChat(_cbNum)">💬 چیٹ کھولیں</button>':'')
-    +'</div>');
+function ddDraw(D){
+  const T=posterTheme(), p=D.p, W=720, H=1280, M=30, cw=W-2*M, cx=W/2, mw=cw-60;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const ctx=c.getContext('2d'); ctx.direction='rtl'; ctx.textBaseline='alphabetic';
+  const bg=ctx.createLinearGradient(0,0,W,H); bg.addColorStop(0,T.bg); bg.addColorStop(1,T.bg2);
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  const box=(y,h,fill)=>{ ctx.fillStyle=fill; roundRect(ctx,M,y,cw,h,30); ctx.fill(); };
+  const grad=(y,h)=>{ const g=ctx.createLinearGradient(0,y,0,y+h); g.addColorStop(0,T.h1); g.addColorStop(1,T.h2); return g; };
+  // اوپر: نام اور تاریخ
+  let y=30; box(y,170,grad(y,170));
+  ddRow(ctx,[{t:'دودھ کا حساب',f:ur(28),c:'#fff'}],cx,y+46,mw);
+  ddRow(ctx,[{t:p?p.name:'کھاتہ',f:ur(72),c:'#fff'}],cx,y+112,mw);
+  const ai=dateInfo(parseDk(D.anchor));
+  ddRow(ctx,[{t:'تاریخ:',f:ur(26),c:'#fff'},{t:String(ai.d),f:nm(26,true),c:'#fff'},{t:ai.m,f:ur(26),c:'#fff'},{t:String(ai.y),f:nm(26),c:'#fff'}],cx,y+154,mw);
+  // پچھلا بقایہ
+  y=220; box(y,200,T.card);
+  ddRow(ctx,[{t:'پچھلا بقایہ',f:ur(44),c:T.ink}],cx,y+62,mw);
+  ddRow(ctx,[{t:fmt(D.prevBal),f:nm(110,true),c:T.acc},{t:'روپے',f:ur(44),c:T.ink}],cx,y+160,mw);
+  // آج کا دودھ
+  y=440;
+  const e=D.todayEv&&D.todayEv.e, its=e?dayItems(e):[];
+  let h3=320;
+  if(e){
+    box(y,470,T.card);
+    ddRow(ctx,[{t:'آج آپ کا دودھ',f:ur(46),c:T.ink}],cx,y+70,mw);
+    if(its.length===1 && e.mode==='qty' && !e.src && !e.items){
+      ddRow(ctx,[{t:String(e.qty),f:nm(130,true),c:T.acc},{t:(p?p.unit:''),f:ur(80),c:T.ink},{t:'تھا',f:ur(60),c:T.ink}],cx,y+200,mw);
+      ddRow(ctx,[{t:'×',f:nm(60),c:T.ink},{t:fmt(e.price),f:nm(84,true),c:T.acc},{t:'روپے ریٹ کے حساب سے',f:ur(44),c:T.ink}],cx,y+312,mw);
+    } else {
+      ddRow(ctx,entryDetail(e,p).map(pt=>({t:pt.t,f:pt.f,c:T.ink})),cx,y+230,mw);
+    }
+    ddRow(ctx,[{t:fmt(e.total),f:nm(110,true),c:T.acc},{t:'روپے بن گئے',f:ur(56),c:T.ink}],cx,y+432,mw);
+    y+=470+20;
+  }
+  // کل بقایہ — جو جگہ بچی وہ پوری
+  h3=H-30-y; box(y,h3,grad(y,h3));
+  ddRow(ctx,[{t:'آپ کا کل بقایہ',f:'72px '+F_KSH,c:'#fff'}],cx,y+Math.round(h3*.24),mw);
+  const f=[{t:fmt(D.prevBal),f:nm(40),c:'rgba(255,255,255,.9)'}];
+  if(D.paid) f.push({t:'−',f:nm(40),c:'#fff'},{t:fmt(D.paid),f:nm(40),c:'rgba(255,255,255,.9)'});
+  if(D.todayAmt) f.push({t:'+',f:nm(40),c:'#fff'},{t:fmt(D.todayAmt),f:nm(40),c:'rgba(255,255,255,.9)'});
+  ddRow(ctx,f.slice().reverse(),cx,y+Math.round(h3*.46),mw);
+  ddRow(ctx,[{t:fmt(D.total),f:nm(140,true),c:'#fff'},{t:'روپے',f:ur(54),c:'#fff'}],cx,y+Math.round(h3*.86),mw);
+  ddName='khata-'+(p?p.name.replace(/\s+/g,'_'):'record')+'-'+D.anchor+'.png';
+  return c;
+}
+async function openDdPoster(){
+  const D=posterData(); if(!D.p){ toast('پہلے کھاتہ چنیں'); return; }
+  ddNum=waNumber(D.p.phone);
+  document.getElementById('ddWaBtn').textContent = ddNum ? ('📱 '+D.p.name+' کی چیٹ میں بھیجیں') : '📱 واٹس ایپ پر بھیجیں';
+  document.getElementById('ddHint').style.display = ddNum ? '' : 'none';
+  const img=document.getElementById('ddImg'); img.removeAttribute('src');
+  openBox('ddPosterOverlay');
+  try{ await posterFontsReady(); }catch(e){}
+  const c=ddDraw(D);
+  /* GG کی طرح: تصویر کا Promise ایک بار بنتا ہے، بٹن دباتے ہی کلپ بورڈ کو سیدھا دیا جاتا ہے */
+  ddBlob=null; ddBlobP=new Promise(res=>c.toBlob(res,'image/png'));
+  ddBlobP.then(b=>{ ddBlob=b; if(img._u) URL.revokeObjectURL(img._u); img._u=URL.createObjectURL(b); img.src=img._u; });
+}
+function ddSend(){
+  if(!ddBlobP) return;
+  if(ddNum){ ddOpenChat(ddNum, ddBlobP, ()=>{ if(ddBlob) downloadBlob(ddBlob,ddName); }); return; }
+  ddShare();
+}
+async function ddShare(){
+  if(!ddBlobP) return;
+  let b=null; try{ b=await ddBlobP; }catch(e){}
+  if(!b) return;
+  const file=new File([b],ddName||'poster.png',{type:'image/png'});
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; } }
+  catch(e){ if(e && e.name==='AbortError') return; }
+  downloadBlob(b,ddName||'poster.png'); toast('تصویر محفوظ ہو گئی، واٹس ایپ میں بھیج دیں');
+}
+async function ddSave(){
+  if(!ddBlobP) return; const b=await ddBlobP; if(b){ downloadBlob(b,ddName||'poster.png'); toast('💾 تصویر محفوظ ہو گئی'); }
 }
 function sendMain(){
   const p=getPerson(currentPersonId), num=waNumber(p&&p.phone);
   if(num) openChatWithPoster(num); else sendPoster();
 }
 function closePoster(){ closeBox('posterOverlay'); cbHide(); }
-function shareWhatsApp(){ posterHighlight=null; openPoster(false); }
+function shareWhatsApp(){}
 function canShareFile(){
   try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]})); }catch(e){ return false; }
 }
@@ -3212,6 +3195,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#056" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#058" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
