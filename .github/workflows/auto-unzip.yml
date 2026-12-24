@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: unzip
         shell: bash
         run: |
@@ -40,6 +42,13 @@ jobs:
           done < <(find . -path ./.git -prune -o -type f -iname '*.zip' -print0)
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          python3 .github/zipguard.py || touch /tmp/zg_fail   # 🛡️ زپ کا چوکیدار: پرانی زپ main کا نیا کام نہ مٹائے + جانچ
           git add -A
           if ! git diff --cached --quiet; then git commit -m "auto unzip"; git pull --rebase; git push; fi
           exit $BAD
+
+      - name: 🛡️ زپ کا چوکیدار — نتیجہ
+        if: always()
+        run: |
+          if [ -f /tmp/zg_fail ]; then echo "::error::❌ زپ کی جانچ ناکام — کوئی فائل نہیں لگی؛ درست زپ دوبارہ اپلوڈ کریں (تفصیل اوپر)"; exit 1; fi
+          echo "✅ زپ کا چوکیدار: سب ٹھیک"
