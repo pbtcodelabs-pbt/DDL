@@ -734,7 +734,7 @@
         <h1>میرے کھاتے 📒</h1>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" onclick="openHelpDesk()" title="PBT Help Desk"><span class="pbthd-sos" style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#fde047,#facc15);color:#111;border-radius:999px;padding:2px 9px;font:800 12px/1.35 Arial,sans-serif;box-shadow:0 2px 0 #ca8a04;white-space:nowrap;vertical-align:middle;direction:ltr"><b style="background:#111;color:#facc15;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;font-size:11px">?</b>Help Desk</span></button>
+        <button class="icon-btn" onclick="openHelpDesk()" title="PBT Help Desk"><span class="pbthd-sos"></span></button>
         <button class="icon-btn dchip warn" id="driveChip" onclick="openSettings()" title="گوگل ڈرائیو">⚠️</button>
         <button class="icon-btn" onclick="openSettings()" title="بیک اپ">⚙️</button>
       </div>
@@ -1088,7 +1088,7 @@
 
     <div class="backup-info">
       🌅 ایپ کھلتے ہی روزانہ خودکار بیک اپ بنتا ہے۔<br>
-      🌙 رات ۸ بجے کے بعد ایک اور خودکار بیک اپ خود بن جاتا ہے (اگر ایپ کھلی ہو)۔<br>
+      🌙 رات ۹ بجے کے بعد ایک اور خودکار بیک اپ خود بن جاتا ہے (اگر ایپ کھلی ہو)۔<br>
       📁 دونوں بیک اپ فائلیں موبائل کے Downloads فولڈر میں محفوظ ہوتی ہیں۔
     </div>
     <div class="backup-lastline" id="lastBackupLine"></div>
@@ -1112,8 +1112,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#059";
-const UPDATE_NOTE='🔎 DDL#059: پوسٹر کے ڈبے میں کلپ بورڈ کی جانچ (وجہ سکرین پر لکھی رہتی ہے) اور «صرف کاپی» کا ٹیسٹ بٹن؛ ریکارڈ ویسا ہی'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#060";
+const UPDATE_NOTE='🌙 رات کا خودکار بیک اپ اب 9 بجے (پہلے 8 بجے)'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -3176,7 +3176,7 @@ function saveBackupLog(log){ localStorage.setItem('ddlm_backup_log', JSON.string
 function markBackupDoneForNow(){
   const log=getBackupLog();
   log.open=true;
-  if(new Date().getHours()>=20) log.evening=true;
+  if(new Date().getHours()>=21) log.evening=true;   /* DDL#060 (مالک کا حکم): رات 8 کی جگہ 9 */
   saveBackupLog(log);
 }
 
@@ -3200,7 +3200,7 @@ function silentAutoBackup(kind){
 function checkAutoBackups(){
   const log=getBackupLog();
   if(!log.open){ silentAutoBackup('open'); return; }
-  if(new Date().getHours()>=20 && !log.evening){ silentAutoBackup('evening'); }
+  if(new Date().getHours()>=21 && !log.evening){ silentAutoBackup('evening'); }
 }
 
 /* ================= INIT ================= */
@@ -3226,6 +3226,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#059" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#060" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
