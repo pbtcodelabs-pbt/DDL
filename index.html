@@ -734,7 +734,6 @@
         <h1>میرے کھاتے 📒</h1>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" onclick="openHelpDesk()" title="PBT Help Desk"><span class="pbthd-sos"></span></button>
         <button class="icon-btn dchip warn" id="driveChip" onclick="openSettings()" title="گوگل ڈرائیو">⚠️</button>
         <button class="icon-btn" onclick="openSettings()" title="بیک اپ">⚙️</button>
       </div>
@@ -1112,8 +1111,8 @@ const QUICK_QTY_DECIMAL=[0.5,1,1.5,2,2.5,3,5];
 const QUICK_QTY_UNIT=[1,2,3,4,5,6,10];
 const PRICE_OPTIONS=[170,180,190];
 const EMOJIS=["🥛","🥦","🍞","🥩","🥚","🛒","🧴","🧺","👤","💊","🚚","🧑‍🌾"];
-const APP_VERSION="DDL#060";
-const UPDATE_NOTE='🌙 رات کا خودکار بیک اپ اب 9 بجے (پہلے 8 بجے)'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION="DDL#061";
+const UPDATE_NOTE='🎧 «PBT HELP» کا بٹن اب کنارے کی پٹی میں، شیئر اور Other Apps کے ساتھ، تینوں ایک برابر۔ پرانے الگ ہیلپ بٹن ختم۔'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 const MAX_PEOPLE=10;
 
 /* ===== DDL#031: نیچے کی پٹی — پیچھے / ہوم / آگے (ہر صفحے پر) ===== */
@@ -1180,7 +1179,7 @@ const MAX_PEOPLE=10;
   var asked=false;
   document.addEventListener('click',function(e){
     try{
-      var b=e.target&&e.target.closest?e.target.closest('[onclick*="openHelpDesk"]'):null;
+      var b=e.target&&e.target.closest?e.target.closest('[onclick*="openHelpDesk"],.pbthd-edge .hp'):null;
       if(!b||asked) return;
       var md=navigator.mediaDevices;
       if(!md||!md.getUserMedia) return;
@@ -3226,6 +3225,6 @@ window.addEventListener('ddl-data-changed',updateDriveWarn);
 </script>
 <script src="drive.js"></script>
 
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#060" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DDL" data-ver="DDL#061" defer></script> <!-- 🆘 DDL0211MO017: PBT Help Desk -->
 </body>
 </html>
